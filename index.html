@@ -1,0 +1,1885 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <title>เกมฟิสิกส์ของครู</title>
+
+    <style>
+
+    :root { --primary: #FF8BA7; --secondary: #FFC6C7; --bg: #FAEEE7; --text: #33272a; --success: #59CD90; }
+body { font-family: 'Kanit', sans-serif; background-color: var(--bg); color: var(--text); margin: 0; display: flex; justify-content: center; padding: 20px; }
+.page { display: none; width: 100%; max-width: 850px; background: white; padding: 30px; border-radius: 25px; box-shadow: 0 10px 25px rgba(0,0,0,0.1); text-align: center; border: 4px solid white; }
+.page.active { display: block; animation: slideUp 0.5s ease; }
+@keyframes slideUp { from { transform: translateY(20px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+h1 { color: #ff5e86; }
+.header-decor { background: var(--secondary); color: white; padding: 5px 15px; border-radius: 20px; display: inline-block; }
+.menu-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 15px; margin-top: 20px; }
+.menu-item { background: white; border: 2px solid var(--secondary); padding: 20px; border-radius: 15px; cursor: pointer; transition: 0.3s; font-weight: bold; }
+.menu-item:hover:not(.locked) { transform: translateY(-5px); background: var(--secondary); color: white; }
+.menu-item.locked { background: #eee; border-color: #ddd; color: #aaa; cursor: not-allowed; }
+button { font-family: 'Kanit', sans-serif; cursor: pointer; border: none; outline: none; transition: 0.2s; }
+.btn-start { background: var(--primary); color: white; padding: 15px 40px; border-radius: 50px; font-size: 1.2em; margin-top: 20px; box-shadow: 0 5px 0 #e05670; }
+.btn-primary { background: var(--primary); color: white; padding: 10px 25px; border-radius: 20px; }
+.btn-secondary { background: #ddd; color: #555; padding: 10px 25px; border-radius: 20px; margin-right: 10px; }
+.btn-success { background: var(--success); color: white; padding: 10px 25px; border-radius: 20px; }
+.btn-finish { background: var(--success); color: white; padding: 15px 30px; border-radius: 50px; margin-top: 20px; font-weight: 600; }
+.btn-icon-back { background: transparent; border: 2px solid var(--primary); color: var(--primary); padding: 5px 15px; border-radius: 15px; float: left; }
+.video-card { border-radius: 15px; overflow: hidden; aspect-ratio: 16/9; background: #000; margin-bottom: 15px; }
+.video-card iframe { width: 100%; height: 100%; }
+.doc-btn { background: #e3f2fd; color: #1565c0; padding: 12px 20px; border-radius: 10px; text-decoration: none; font-weight: bold; display: inline-block; margin-bottom: 20px; border: 2px solid #1565c0; }
+.doc-btn:hover { background: #1565c0; color: white; }
+#ui-container { background: rgba(47, 53, 66, 0.95); padding: 15px; border-radius: 12px; width: 95%; max-width: 800px; display: flex; flex-wrap: wrap; justify-content: center; align-items: center; margin-bottom: 10px; color: white; }
+.stat-box { background: #57606f; padding: 8px 15px; border-radius: 6px; min-width: 120px; text-align: center; margin: 5px; }
+#submit-iframe-container { width: 100%; min-height: 500px; background: #f8f9fa; border-radius: 15px; border: 2px dashed #ccc; overflow: hidden; position: relative; }
+#submit-iframe-container iframe { width: 100%; height: 500px; border: none; }
+
+    </style>
+
+</head>
+<body>
+
+   <script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.4.0/p5.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;600&display=swap" rel="stylesheet">
+
+<div id="app">
+  <div id="cover-page" class="page active">
+    <div class="header-decor">✨ Physics Lab M.2 ✨</div>
+    <h1>การเคลื่อนที่และแรง</h1>
+    <div class="intro-box">
+      <p>เรียนรู้วิทยาศาสตร์ผ่านการทดลองเสมือนจริง</p>
+      <div class="video-card small">
+         <iframe src="https://www.youtube.com/embed/8-Glm2RNgOY" frameborder="0" allowfullscreen></iframe>
+      </div>
+      <button class="btn-start" onclick="showStep('pre-test-page')">เข้าสู่ห้องเรียน 🚀</button>
+      <br>
+      <button class="btn-reset" onclick="resetProgress()">🔄 รีเซ็ตข้อมูลการเรียน</button>
+    </div>
+  </div>
+
+  <div id="pre-test-page" class="page">
+    <h2>📝 แบบทดสอบก่อนเรียน</h2>
+    <div style="width: 100%; height: 80vh; border-radius: 10px; overflow: hidden; background: #fff;">
+      <iframe src="https://docs.google.com/forms/d/e/1FAIpQLSej6FW0j4bRM3iup_gNfyOdqjDsqzHQk4AQ3RzmO7BkjSXmUg/viewform" width="100%" height="100%" frameborder="0" marginheight="0" marginwidth="0">กำลังโหลด...</iframe>
+    </div>
+    <div style="margin-top: 15px; text-align: center;">
+      <button class="btn-start" onclick="showStep('home-page')">ทำเสร็จแล้ว เข้าสู่บทเรียน ➔</button>
+    </div>
+  </div>
+
+  <div id="home-page" class="page">
+    <button class="btn-icon-back" onclick="showStep('cover-page')">🏠 หน้าแรก</button>
+    <h2>เลือกภารกิจการเรียนรู้ 🗺️</h2>
+    <div class="menu-grid" id="lesson-menu"></div>
+  </div>
+
+  <div id="video-page" class="page">
+    <h2 id="lesson-title-display">ชื่อบทเรียน</h2>
+    <div class="video-card">
+      <iframe id="yt-player" src="" frameborder="0" allowfullscreen></iframe>
+    </div>
+    <div class="docs-box">
+      <a id="activity-link" href="#" target="_blank" class="doc-btn">📝 คลิกที่นี่เพื่อทำใบกิจกรรม / ใบงาน</a>
+    </div>
+    <div class="nav-btns">
+      <button class="btn-secondary" onclick="showStep('home-page')">กลับเมนู</button>
+      <button class="btn-primary" onclick="goToSimulation()">ไปทำการทดลอง ➔</button>
+    </div>
+  </div>
+
+  <div id="activity-page" class="page">
+    <h2>🧪 ห้องทดลอง: <span id="sim-title"></span></h2>
+    <div id="p5-container"></div>
+    <div class="nav-btns" style="margin-top: 20px;">
+      <button class="btn-secondary" onclick="showStep('video-page')">⬅ กลับไปดูคลิป</button>
+      <button class="btn-success" onclick="goToSubmit()">ไปหน้าส่งงาน ➔</button>
+    </div>
+  </div>
+
+  <div id="submit-page" class="page">
+    <h2>📮 ส่งงานบทเรียนนี้</h2>
+    <div class="submit-area">
+      <div id="submit-iframe-container"></div>
+      <div class="nav-btns" style="margin-top:20px;">
+        <button class="btn-secondary" onclick="showStep('activity-page')">⬅ กลับไปห้องทดลอง</button>
+        <button class="btn-finish" onclick="completeLesson()">✅ จบภารกิจบทนี้</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="post-test-page" class="page">
+    <h2>🎓 แบบทดสอบหลังเรียน</h2>
+    <p>เก่งมาก! คุณทำภารกิจครบทั้ง 8 บทเรียนแล้ว</p>
+    <div style="width: 100%; height: 80vh; border-radius: 10px; overflow: hidden; background: #fff;">
+      <iframe src="https://docs.google.com/forms/d/e/1FAIpQLScWQ0HqvCCBlStbX5WDPj8FCb9Ed2y_q6914LZRTGIqCNaO5A/viewform" width="100%" height="100%" frameborder="0" marginheight="0" marginwidth="0">กำลังโหลด...</iframe>
+    </div>
+    <div style="margin-top: 15px; text-align: center;">
+      <button class="btn-reset" onclick="resetProgress()">🔄 เริ่มเรียนใหม่อีกครั้ง</button>
+    </div>
+  </div>
+</div>
+
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.4.0/p5.js"></script>
+    <script>
+
+   // --- 1. ข้อมูลบทเรียน ---
+// --- 1. ข้อมูลบทเรียน (เพิ่มส่วน answerLink) ---
+const lessons = [
+  { id: 1, title: "1. ตำแหน่ง ระยะทาง การกระจัด", vId: "DpjP0yavP4M", activityLink: "https://www.topworksheets.com/t/He7oHZdqiRw", submitLink: "https://padlet.com/siripornkumkon3/padlet-ys6915oo512wimcc", answerLink: "https://drive.google.com/file/d/1MQYaQ4aMrQSIShLJEN_2d87YcRQedb-P/view?usp=drive_link" },
+  { id: 2, title: "2. อัตราเร็วและความเร็ว", vId: "pfMxzGTZwDc", activityLink: "https://www.topworksheets.com/t/5Tjt1zSBkSL", submitLink: "https://padlet.com/siripornkumkon3/padlet-ys6915oo512wimcc", answerLink: "https://drive.google.com/file/d/15S8zxslrSEa2KBI3x2eJCZhE6Ss5ddGw/view?usp=drive_link" },
+  { id: 3, title: "3. แรงลัพธ์", vId: "q1UId0z-9rw?", activityLink: "https://www.topworksheets.com/t/L-UKVqa685m", submitLink: "https://padlet.com/siripornkumkon3/padlet-ys6915oo512wimcc", answerLink: "https://drive.google.com/file/d/19zKSuinfXQmq9ppezU398k-Xp3DKNJ_D/view?usp=drive_link" },
+  { id: 4, title: "4. แรงเสียดทาน", vId: "qnXtSQeZO4w?si", activityLink: "https://www.topworksheets.com/t/XjZ_Y8SVdcB", submitLink: "https://padlet.com/siripornkumkon3/padlet-ys6915oo512wimcc", answerLink: "https://drive.google.com/file/d/18aAXCmeo-SVO2TobzRsrWltT3sqMtklQ/view?usp=drive_link" },
+  { id: 5, title: "5. แรงและความดันของของเหลว", vId: "i3UntAsPsGc?si", activityLink: "https://www.topworksheets.com/t/p75LYwfCJ9I", submitLink: "https://padlet.com/siripornkumkon3/padlet-ys6915oo512wimcc", answerLink: "https://drive.google.com/file/d/1Obt84QU6lkHVQNCcz3cSsRYZY3kL1K_q/view?usp=drive_link" },
+  { id: 6, title: "6. แรงพยุงของของเหลว", vId: "cy62fw_zLrI?si", activityLink: "https://www.topworksheets.com/t/BXi99damsJ9", submitLink: "https://padlet.com/siripornkumkon3/padlet-ys6915oo512wimcc", answerLink: "https://drive.google.com/file/d/1W5Jef_PObuw87msG2to_tISgo8VvXQh9/view?usp=drive_link" },
+  { id: 7, title: "7. โมเมนต์ของแรง", vId: "uU63nTohTC8?si", activityLink: "https://www.topworksheets.com/t/qdvxELq4yUb", submitLink: "https://padlet.com/siripornkumkon3/padlet-ys6915oo512wimcc", answerLink: "https://drive.google.com/file/d/1SSCO08rN7Z3ly45YbcgljqNLdItfrcxE/view?usp=drive_link" },
+  { id: 8, title: "8. แรงและสนามของแรง", vId: "B86gcE8QHJg?si", activityLink: "https://www.topworksheets.com/t/fQpBykGeQN8", submitLink: "https://padlet.com/siripornkumkon3/padlet-ys6915oo512wimcc", answerLink: "https://drive.google.com/file/d/11LYbeIdGkbZLdfY53cIGGLagmKN-fvhe/view?usp=drive_link" }
+];
+
+let currentLessonId = 1;
+let unlockedLesson = parseInt(localStorage.getItem('m2_physics_progress')) || 1;
+let currentP5 = null;
+
+// --- 2. ระบบนำทาง ---
+function renderMenu() {
+  const menu = document.getElementById('lesson-menu');
+  menu.innerHTML = '';
+  lessons.forEach(l => {
+    const isLocked = l.id > unlockedLesson;
+    const btn = document.createElement('div');
+    btn.className = isLocked ? 'menu-item locked' : 'menu-item';
+    btn.innerHTML = (isLocked ? '🔒 ' : '✅ ') + l.title;
+    btn.onclick = () => { if(!isLocked) startLesson(l.id); };
+    menu.appendChild(btn);
+  });
+}
+
+function startLesson(id) {
+  currentLessonId = id;
+  const l = lessons.find(x => x.id === id);
+  document.getElementById('lesson-title-display').innerText = l.title;
+  document.getElementById('yt-player').src = `https://www.youtube.com/embed/${l.vId}`;
+  document.getElementById('activity-link').href = l.activityLink;
+  showStep('video-page');
+}
+
+function showStep(pageId) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById(pageId).classList.add('active');
+  if(pageId === 'home-page') renderMenu();
+}
+
+function goToSimulation() {
+  const lesson = lessons.find(l=>l.id===currentLessonId);
+  document.getElementById('sim-title').innerText = lesson.title;
+  showStep('activity-page');
+  if (currentP5) currentP5.remove();
+  const container = document.getElementById('p5-container');
+  container.innerHTML = ""; 
+  
+  // เลือกรันจำลอง (เพิ่มบทที่ 3 และ 4 เข้าไปที่นี่)
+  if (currentLessonId === 1) setupSimLesson1(container);
+  else if (currentLessonId === 2) setupSimLesson2(container);
+  else if (currentLessonId === 3) setupSimLesson3(container);
+  else if (currentLessonId === 4) setupSimLesson4(container);
+  else if (currentLessonId === 5) setupSimLesson5(container);
+  else if (currentLessonId === 6) setupSimLesson6(container);
+  else if (currentLessonId === 7) setupSimLesson7(container);
+  else if (currentLessonId === 8) setupSimLesson8(container);
+  else container.innerHTML = "<div style='padding:50px;'>⏳ กำลังสร้างแบบจำลองบทต่อไป...</div>";
+}
+
+function goToSubmit() {
+  const lesson = lessons.find(l => l.id === currentLessonId);
+  const submitBox = document.getElementById('submit-iframe-container');
+  if (lesson.submitLink && lesson.submitLink !== "#") {
+    submitBox.innerHTML = `<iframe src="${lesson.submitLink}"></iframe>`;
+  } else {
+    submitBox.innerHTML = `<p style="padding:100px;">⏳ ยังไม่มีระบบส่งงานสำหรับบทนี้</p>`;
+  }
+  showStep('submit-page');
+}
+
+function completeLesson() {
+  const lesson = lessons.find(l => l.id === currentLessonId);
+  const submitArea = document.querySelector('#submit-page .submit-area');
+
+  // 1. บันทึกความคืบหน้า (Unlock บทถัดไป)
+  if(currentLessonId === unlockedLesson && unlockedLesson < 8) {
+    unlockedLesson++;
+    localStorage.setItem('m2_physics_progress', unlockedLesson);
+  }
+
+  // 2. เปลี่ยนเนื้อหาในหน้าส่งงานให้เป็นหน้าสรุปผลและลิงก์เฉลย
+  submitArea.innerHTML = `
+    <div style="text-align:center; padding:30px; background:#fff; border-radius:15px; border:3px dashed #27ae60; margin-top:10px; color:#333;">
+      <h2 style="color:#27ae60; margin-top:0;">🎉 ภารกิจสำเร็จ!</h2>
+      <p>คุณได้ส่งงานและบันทึกความก้าวหน้าเรียบร้อยแล้ว</p>
+      
+      <div style="background:#f9f9f9; padding:15px; border-radius:10px; margin:20px 0;">
+        <p style="font-weight:bold; margin-bottom:10px;">🔑 ตรวจสอบคำตอบและใบกิจกรรมได้ที่นี่:</p>
+        <a href="${lesson.answerLink}" target="_blank" 
+           style="display:inline-block; background:#f39c12; color:white; padding:12px 25px; 
+                  text-decoration:none; border-radius:30px; font-weight:bold; box-shadow: 0 4px 0 #d35400;">
+           📂 เปิดโฟลเดอร์เฉลยบทที่ ${lesson.id}
+        </a>
+      </div>
+
+      <div style="display:flex; gap:10px; justify-content:center;">
+        <button class="btn-secondary" onclick="showStep('home-page')">กลับสู่เมนูหลัก</button>
+        ${currentLessonId < 8 
+          ? `<button class="btn-start" style="padding:10px 20px;" onclick="startLesson(${currentLessonId + 1})">ไปบทเรียนถัดไป ➔</button>`
+          : `<button class="btn-finish" onclick="showStep('post-test-page')">ทำแบบทดสอบหลังเรียน 🎓</button>`
+        }
+      </div>
+    </div>
+  `;
+}
+
+// --- 3. แบบจำลองบทที่ 1 ---
+function setupSimLesson1(container) {
+  container.innerHTML = `
+    <div id="ui-container">
+        <button id="p5-reset-btn" style="background:#ff4757; color:white; padding:8px 15px; border-radius:5px;">🔄 Reset</button>
+        <div class="stat-box">ระยะทางช่วงนี้<br><span id="segDist">0</span> ม. <br><span id="moveDir" style="font-size:0.7em; color:#f1c40f;">-</span></div>
+        <div class="stat-box">การกระจัดสะสม<br><span id="displacement">0</span> ม.</div>
+        <div class="stat-box">สถานที่<br><span id="locName">บ้าน</span></div>
+    </div>
+    <div id="canvas-wrapper"></div>`;
+
+  const sketch = (p) => {
+    let player, startPos, lastNode, isDragging = false, deco = [], nodeMarkers = [];
+    const locations = {
+        home: { x: 100, y: 400, type: '🏠', name: 'บ้าน' }, park: { x: 100, y: 200, type: '🌳', name: 'สวน' },
+        market: { x: 300, y: 200, type: '🏪', name: 'ตลาด' }, mall: { x: 300, y: 50, type: '🛍️', name: 'ห้าง' },
+        cinema: { x: 500, y: 50, type: '🎬', name: 'โรงหนัง' }, pool: { x: 300, y: 400, type: '🏊', name: 'สระน้ำ' },
+        zoo: { x: 600, y: 400, type: '🦁', name: 'สวนสัตว์' }, hospital: { x: 600, y: 200, type: '🏥', name: 'รพ.' },
+        school: { x: 750, y: 200, type: '🏫', name: 'รร.' }
+    };
+    const roads = [['home','park'],['home','pool'],['park','market'],['market','mall'],['mall','cinema'],['cinema','hospital'],['market','hospital'],['pool','market'],['pool','zoo'],['zoo','hospital'],['hospital','school']];
+
+    p.setup = () => {
+        p.createCanvas(800, 500).parent('canvas-wrapper');
+        p.textAlign(p.CENTER, p.CENTER);
+        for(let i=0; i<20; i++) deco.push({x: p.random(p.width), y: p.random(p.height), t: p.random(['🌿','🌼'])});
+        startPos = p.createVector(locations.home.x, locations.home.y);
+        document.getElementById('p5-reset-btn').onclick = resetLab;
+        resetLab();
+    };
+
+    p.draw = () => {
+        p.background('#55a630');
+        p.stroke(255, 30); for(let x=0; x<=p.width; x+=100) p.line(x,0,x,p.height);
+        p.noStroke(); p.fill(255, 100); for(let d of deco) p.text(d.t, d.x, d.y);
+        p.stroke('#a98467'); p.strokeWeight(30); for(let r of roads) p.line(locations[r[0]].x, locations[r[0]].y, locations[r[1]].x, locations[r[1]].y);
+        p.stroke(231, 76, 60); p.strokeWeight(3); p.drawingContext.setLineDash([10,10]); p.line(startPos.x, startPos.y, player.x, player.y);
+        p.drawingContext.setLineDash([]); p.fill(231, 76, 60); p.noStroke(); p.circle(startPos.x, startPos.y, 8);
+        for(let m of nodeMarkers){ p.fill(52, 152, 219); p.rect(m.labelX-25, m.labelY-10, 50, 20, 5); p.fill(255); p.textSize(10); p.text(m.dist+"m", m.labelX, m.labelY); }
+        for(let key in locations){ let loc = locations[key]; p.textSize(40); p.text(loc.type, loc.x, loc.y); p.textSize(14); p.fill(255); p.stroke(0); p.strokeWeight(3); p.text(loc.name, loc.x, loc.y+35); }
+        
+        p.push(); p.translate(740, 60); p.fill(0, 80); p.circle(0,0,80); p.stroke(255); p.line(0,-30,0,30); p.line(-30,0,30,0);
+        p.fill(255); p.noStroke(); p.textSize(12); p.text("N", 0,-45); p.fill('#ff4757'); p.triangle(0,-30,-5,-10,5,-10); p.pop();
+
+        let dCur = isDragging ? p.floor(p.dist(locations[lastNode].x, locations[lastNode].y, player.x, player.y)) : 0;
+        document.getElementById('segDist').innerText = isDragging ? dCur : document.getElementById('segDist').innerText;
+        document.getElementById('displacement').innerText = p.floor(p.dist(startPos.x, startPos.y, player.x, player.y));
+        p.textSize(40); p.text('👨', player.x, player.y-10);
+    };
+
+    p.mousePressed = () => { if(p.dist(p.mouseX, p.mouseY, player.x, player.y) < 50) isDragging = true; };
+    p.mouseDragged = () => { if(isDragging) { player.x = p.mouseX; player.y = p.mouseY; } };
+    p.mouseReleased = () => {
+        if(isDragging){
+            let target = null; for(let k in locations) if(p.dist(player.x,player.y,locations[k].x,locations[k].y)<50) target=k;
+            let canMove = target && roads.some(r => (r[0]==lastNode && r[1]==target) || (r[1]==lastNode && r[0]==target));
+            if(canMove){
+                let d = p.floor(p.dist(locations[lastNode].x, locations[lastNode].y, locations[target].x, locations[target].y));
+                let dx = locations[target].x - locations[lastNode].x, dy = locations[target].y - locations[lastNode].y;
+                let dir = Math.abs(dx)>Math.abs(dy)?(dx>0?"(ตะวันออก ➡)":"(ตะวันตก ⬅)"):(dy>0?"(ใต้ ⬇)":"(เหนือ ⬆)");
+                nodeMarkers.push({labelX:(locations[lastNode].x+locations[target].x)/2, labelY:(locations[lastNode].y+locations[target].y)/2, dist:d});
+                document.getElementById('moveDir').innerText = dir; document.getElementById('locName').innerText = locations[target].name;
+                lastNode = target; player.x = locations[target].x; player.y = locations[target].y;
+            } else { player.x = locations[lastNode].x; player.y = locations[lastNode].y; }
+            isDragging = false;
+        }
+    };
+    function resetLab() { player = p.createVector(locations.home.x, locations.home.y); lastNode='home'; nodeMarkers=[]; document.getElementById('locName').innerText="บ้าน"; document.getElementById('moveDir').innerText="-"; }
+  };
+  currentP5 = new p5(sketch);
+}
+
+// --- 4. แบบจำลองบทที่ 2 ---
+function setupSimLesson2(container) {
+  container.innerHTML = `
+    <style>
+       .lab-input { width: 70px; font-size: 1.1em; text-align: center; border-radius: 5px; border: 2px solid #ccc; padding: 2px; outline: none; }
+       @keyframes pop-ans { 0% {transform: scale(1);} 50% {transform: scale(1.1);} 100% {transform: scale(1);} }
+       .ans-pop { background-color: #ffeaa7; border-color: #f39c12; color: #d35400; font-weight: bold; animation: pop-ans 0.5s ease; }
+    </style>
+    <div id="ui-container" style="gap: 8px; justify-content: center;">
+        <div style="width:100%; text-align:center; margin-bottom: 5px; color:#fff;">
+            <span style="font-size:0.95em; color:#f1c40f;"><b>🧪 ห้องทดลอง:</b> คลิกเลือกเส้นทาง แล้ว<b>ปล่อยว่างช่องที่ต้องการหาคำตอบ</b></span><br><br>
+            อัตราเร็ว (v) = <input type="number" id="inp-v" class="lab-input" placeholder="?"> m/s &nbsp;&nbsp;|&nbsp;&nbsp;
+            เวลา (t) = <input type="number" id="inp-t" class="lab-input" placeholder="?"> s 
+            
+            <button id="p5-start-btn" style="background:#59CD90; color:white; padding:6px 15px; border-radius:5px; margin-left:10px; font-weight:bold;">▶️ เริ่มทดลอง</button>
+            <button id="p5-reset-btn" style="background:#e74c3c; color:white; padding:6px 15px; border-radius:5px;">🔄 เคลียร์</button>
+        </div>
+        <div class="stat-box" style="background:#34495e; padding: 8px 15px;">เวลา (t)<br><span id="v-time" style="font-size: 1.2em; font-weight:bold; color:#f1c40f;">0.0</span> s</div>
+        <div class="stat-box" style="background:#e67e22; padding: 8px 15px;">ระยะทาง (s)<br><span id="v-dist" style="font-size: 1.2em; font-weight:bold; color:#f1c40f;">0</span> m</div>
+        <div class="stat-box" style="background:#d35400; padding: 8px 15px;">การกระจัด (s&#8407;)<br><span id="v-disp" style="font-size: 1.2em; font-weight:bold; color:#f1c40f;">0</span> m</div>
+        <div class="stat-box" style="background:#27ae60; padding: 8px 15px;">อัตราเร็ว (v)<br><span id="v-speed" style="font-size: 1.2em; font-weight:bold; color:#f1c40f;">0.00</span> m/s</div>
+        <div class="stat-box" style="background:#2980b9; padding: 8px 15px;">ความเร็ว (v&#8407;)<br><span id="v-vel" style="font-size: 1.2em; font-weight:bold; color:#f1c40f;">0.00</span> m/s</div>
+    </div>
+    <div id="canvas-wrapper"></div>`;
+
+  const sketch = (p) => {
+    let carPos, startPos;
+    let isMoving = false;
+    let path = ['home']; 
+    let targetNodeIndex = 1; 
+    let totalDistance = 0, totalTime = 0, lastMillis = 0;
+    
+    let deco = [];
+    let reachedNodesDist = {}; 
+    
+    let moveSpeed = 0;
+    let targetDist = 0;
+    let targetTime = 0;
+    let simMode = ""; 
+    
+    const locations = {
+        home: { x: 100, y: 400, type: '🏠', name: 'บ้าน' }, park: { x: 100, y: 200, type: '🌳', name: 'สวน' },
+        market: { x: 300, y: 200, type: '🏪', name: 'ตลาด' }, pool: { x: 300, y: 400, type: '🏊', name: 'สระน้ำ' },
+        mall: { x: 300, y: 50, type: '🛍️', name: 'ห้าง' }, cinema: { x: 500, y: 50, type: '🎬', name: 'โรงหนัง' },
+        hospital: { x: 500, y: 200, type: '🏥', name: 'รพ.' }, zoo: { x: 500, y: 400, type: '🦁', name: 'สวนสัตว์' },
+        school: { x: 750, y: 200, type: '🏫', name: 'รร.' }
+    };
+    
+    const roads = [['home','park'], ['home','pool'], ['park','market'], ['pool','market'], ['pool','zoo'], ['market','mall'], ['mall','cinema'], ['cinema','hospital'], ['market','hospital'], ['zoo','hospital'], ['hospital','school']];
+
+    p.setup = () => { 
+        p.createCanvas(800, 500).parent('canvas-wrapper'); 
+        p.textAlign(p.CENTER, p.CENTER);
+        
+        for(let i=0; i<30; i++) deco.push({x: p.random(p.width), y: p.random(p.height), t: p.random(['🌿','🌼','🌸','🌻'])});
+        
+        resetSim();
+        
+        document.getElementById('p5-start-btn').onclick = startExperiment;
+        document.getElementById('p5-reset-btn').onclick = resetSim;
+    };
+
+    function startExperiment() {
+        if(isMoving) return;
+        if(path.length < 2) { alert("📍 กรุณาคลิกเลือกเส้นทางบนแผนที่ก่อนครับ!"); return; }
+
+        let vInp = document.getElementById('inp-v');
+        let tInp = document.getElementById('inp-t');
+        vInp.classList.remove('ans-pop'); tInp.classList.remove('ans-pop');
+
+        let valV = vInp.value, valT = tInp.value;
+        let fullPathDist = 0;
+        for(let i=0; i<path.length-1; i++) {
+            fullPathDist += p.dist(locations[path[i]].x, locations[path[i]].y, locations[path[i+1]].x, locations[path[i+1]].y);
+        }
+
+        if(valV === "" && valT !== "") {
+            simMode = "find_v"; targetTime = Number(valT);
+            if(targetTime <= 0) { alert("เวลาต้องมากกว่า 0"); return; }
+            moveSpeed = fullPathDist / targetTime;
+        } else if(valV !== "" && valT === "") {
+            simMode = "find_t"; moveSpeed = Number(valV);
+            if(moveSpeed <= 0) { alert("ความเร็วต้องมากกว่า 0"); return; }
+            targetTime = fullPathDist / moveSpeed;
+        } else if(valV !== "" && valT !== "") {
+            simMode = "find_s"; moveSpeed = Number(valV); targetTime = Number(valT);
+            targetDist = moveSpeed * targetTime;
+            if(targetDist > fullPathDist) alert("⚠️ ระยะทางที่วิ่งได้ยาวกว่าเส้นทางที่คุณเลือก รถจะวิ่งสุดแค่ปลายทางนะครับ");
+        } else {
+            alert("💡 กรุณาใส่ตัวเลข v หรือ t อย่างน้อย 1 ช่องครับ"); return;
+        }
+
+        reachedNodesDist = {};
+        reachedNodesDist[path[0]] = 0;
+
+        isMoving = true; targetNodeIndex = 1; lastMillis = p.millis();
+    }
+
+    function resetSim() {
+        carPos = p.createVector(locations.home.x, locations.home.y);
+        startPos = p.createVector(locations.home.x, locations.home.y);
+        isMoving = false; path = ['home']; targetNodeIndex = 1;
+        totalDistance = 0; totalTime = 0; simMode = "";
+        reachedNodesDist = {};
+        
+        let vInp = document.getElementById('inp-v'); let tInp = document.getElementById('inp-t');
+        vInp.value = ""; tInp.value = "";
+        vInp.classList.remove('ans-pop'); tInp.classList.remove('ans-pop');
+        updateUI();
+    }
+
+    p.draw = () => {
+        p.background('#55a630');
+        
+        p.noStroke(); p.fill(255, 100);
+        for(let d of deco) { p.textSize(20); p.text(d.t, d.x, d.y); }
+        
+        p.stroke('#a98467'); p.strokeWeight(20); 
+        for(let r of roads) p.line(locations[r[0]].x, locations[r[0]].y, locations[r[1]].x, locations[r[1]].y);
+        
+        if(path.length > 1) {
+            p.stroke('#f1c40f'); p.strokeWeight(6); p.noFill(); p.beginShape();
+            for(let node of path) p.vertex(locations[node].x, locations[node].y);
+            p.endShape();
+        }
+
+        p.stroke(231, 76, 60); p.strokeWeight(3); p.drawingContext.setLineDash([10,10]); 
+        p.line(startPos.x, startPos.y, carPos.x, carPos.y); p.drawingContext.setLineDash([]); 
+
+        if (isMoving && targetNodeIndex < path.length) {
+            let targetLoc = locations[path[targetNodeIndex]];
+            let d = p.dist(carPos.x, carPos.y, targetLoc.x, targetLoc.y);
+            let dt = (p.millis() - lastMillis) / 1000;
+            let step = moveSpeed * dt;
+            let willStop = false;
+
+            if(simMode === "find_s" && totalDistance + step >= targetDist) {
+                step = targetDist - totalDistance; willStop = true;
+            }
+
+            if (d <= step) {
+                carPos.x = targetLoc.x; carPos.y = targetLoc.y;
+                totalDistance += d; 
+                
+                reachedNodesDist[path[targetNodeIndex]] = totalDistance;
+                
+                targetNodeIndex++;
+                if(targetNodeIndex >= path.length) willStop = true;
+            } else {
+                let angle = p.atan2(targetLoc.y - carPos.y, targetLoc.x - carPos.x);
+                carPos.x += p.cos(angle) * step; carPos.y += p.sin(angle) * step;
+                totalDistance += step;
+            }
+            totalTime += dt;
+            
+            if(willStop) {
+                isMoving = false;
+                if(simMode === "find_t" || simMode === "find_s") totalTime = targetTime;
+                if(simMode === "find_v") {
+                    let vInp = document.getElementById('inp-v');
+                    vInp.value = moveSpeed.toFixed(2); vInp.classList.add('ans-pop');
+                } else if(simMode === "find_t") {
+                    let tInp = document.getElementById('inp-t');
+                    tInp.value = targetTime.toFixed(2); tInp.classList.add('ans-pop');
+                }
+                simMode = ""; 
+            }
+            updateUI();
+        }
+        if(isMoving) lastMillis = p.millis();
+
+        for(let key in locations){ 
+            let loc = locations[key]; 
+            p.textSize(40); p.text(loc.type, loc.x, loc.y); 
+            p.textSize(14); p.fill(255); p.stroke(0); p.strokeWeight(3); 
+            p.text(loc.name, loc.x, loc.y+35); 
+            
+            if (key === path[path.length-1]) { 
+                p.noFill(); p.stroke('#e74c3c'); p.strokeWeight(4); p.circle(loc.x, loc.y, 60); 
+            }
+
+            if (reachedNodesDist[key] !== undefined && totalDistance > 0) {
+                p.noStroke(); p.fill(52, 152, 219, 230);
+                p.rectMode(p.CENTER);
+                p.rect(loc.x, loc.y - 35, 55, 20, 5);
+                p.fill(255); p.textSize(12); p.textStyle(p.BOLD);
+                p.text(p.floor(reachedNodesDist[key]) + "m", loc.x, loc.y - 35);
+                p.textStyle(p.NORMAL);
+            }
+        }
+
+        p.push();
+        p.translate(carPos.x, carPos.y - 10);
+        
+        if (isMoving || totalDistance > 0) {
+            p.noStroke(); p.fill(231, 76, 60, 230);
+            p.rectMode(p.CENTER);
+            p.rect(0, -45, 50, 20, 5);
+            p.fill(255); p.textSize(12); p.textStyle(p.BOLD);
+            p.text(p.floor(totalDistance) + "m", 0, -45);
+            p.textStyle(p.NORMAL);
+        }
+
+        if(isMoving && targetNodeIndex < path.length) {
+            if(locations[path[targetNodeIndex]].x < carPos.x) p.scale(-1, 1);
+        } else if (path.length > 1) {
+            if(locations[path[path.length-1]].x < locations[path[path.length-2]].x) p.scale(-1, 1);
+        }
+        p.textSize(40); p.text('🚗', 0, 0);
+        p.pop();
+    };
+
+    p.mousePressed = () => {
+        if(isMoving || totalTime > 0) return; 
+        let clickedNode = null;
+        for(let key in locations) {
+            if(p.dist(p.mouseX, p.mouseY, locations[key].x, locations[key].y) < 40) {
+                clickedNode = key; break;
+            }
+        }
+        if(clickedNode) {
+            let lastNode = path[path.length - 1];
+            let isAdjacent = roads.some(r => (r[0] === lastNode && r[1] === clickedNode) || (r[1] === lastNode && r[0] === clickedNode));
+            if(isAdjacent) path.push(clickedNode); 
+            else if(clickedNode === lastNode && path.length > 1) path.pop(); 
+        }
+    };
+
+    function updateUI() {
+        let currentDisp = p.dist(startPos.x, startPos.y, carPos.x, carPos.y);
+        document.getElementById('v-time').innerText = totalTime.toFixed(1);
+        document.getElementById('v-dist').innerText = p.floor(totalDistance);
+        document.getElementById('v-disp').innerText = p.floor(currentDisp);
+        
+        let speed = totalTime > 0 ? (totalDistance / totalTime) : 0;
+        let vel = totalTime > 0 ? (currentDisp / totalTime) : 0;
+        document.getElementById('v-speed').innerText = speed.toFixed(2);
+        document.getElementById('v-vel').innerText = vel.toFixed(2);
+    }
+  };
+  currentP5 = new p5(sketch);
+}
+
+// --- 5. แบบจำลองบทที่ 3 (ชักเย่อ - สนามแข่งพร้อมกองเชียร์) ---
+function setupSimLesson3(container) {
+  container.innerHTML = `
+    <style>
+      .btn-team { background:#fff; color:#333; border:2px solid transparent; padding:5px 10px; border-radius:5px; cursor:pointer; font-weight:bold; margin: 2px; transition: 0.2s; font-size: 0.9em; }
+      .btn-team:hover { transform: scale(1.05); }
+      .btn-team:active { transform: scale(0.95); }
+      .btn-team:disabled { opacity: 0.5; cursor: not-allowed; }
+      .btn-red { border-color: #e74c3c; color: #c0392b; }
+      .btn-blue { border-color: #3498db; color: #2980b9; }
+      .lab-input { width: 60px; font-size: 1.1em; text-align: center; border-radius: 5px; border: 2px solid #ccc; padding: 2px; outline: none; }
+    </style>
+    <div id="ui-container" style="gap: 15px; justify-content: center; text-align:center; color:#fff; align-items: flex-end;">
+       
+       <div style="background:#e74c3c; padding:10px; border-radius:8px; width: 220px;">
+         <span style="color:#fff; font-weight:bold;">◀ ทีมแดง (ซ้าย)</span><br>
+         <button class="btn-team btn-red" id="btn-l-adult">+👨 ผู้ใหญ่ (100N)</button>
+         <button class="btn-team btn-red" id="btn-l-child">+👦 เด็ก (50N)</button><br>
+         <button class="btn-team" style="background:#c0392b; color:white; border:none; margin-top:5px;" id="btn-l-undo">↩️ ดึงออก 1 คน</button>
+         <div style="margin-top:5px; font-size:1.1em; font-weight:bold; background:rgba(0,0,0,0.2); padding:2px; border-radius:5px;">แรงรวม: <span id="force-left-val">0</span> N</div>
+       </div>
+       
+       <div style="background:#34495e; padding:10px; border-radius:8px; width: 150px; z-index:10; position:relative;">
+         <span style="color:#fff; font-weight:bold;">📦 มวลวัตถุ (kg)</span><br>
+         <input type="number" id="inp-mass" class="lab-input" value="50" min="1"><br>
+         <button id="p5-start-btn" style="background:#59CD90; color:white; padding:8px; border-radius:5px; font-weight:bold; border:none; cursor:pointer; margin-top:10px; width:100%;">▶️ เริ่มดึง!</button>
+         <button id="p5-reset-btn" style="background:#95a5a6; color:white; padding:5px; border-radius:5px; border:none; cursor:pointer; margin-top:5px; width:100%;">🔄 จัดฉากใหม่</button>
+       </div>
+
+       <div style="background:#3498db; padding:10px; border-radius:8px; width: 220px;">
+         <span style="color:#fff; font-weight:bold;">ทีมฟ้า (ขวา) ▶</span><br>
+         <button class="btn-team btn-blue" id="btn-r-adult">+👨 ผู้ใหญ่ (100N)</button>
+         <button class="btn-team btn-blue" id="btn-r-child">+👦 เด็ก (50N)</button><br>
+         <button class="btn-team" style="background:#2980b9; color:white; border:none; margin-top:5px;" id="btn-r-undo">↩️ ดึงออก 1 คน</button>
+         <div style="margin-top:5px; font-size:1.1em; font-weight:bold; background:rgba(0,0,0,0.2); padding:2px; border-radius:5px;">แรงรวม: <span id="force-right-val">0</span> N</div>
+       </div>
+
+    </div>
+    
+    <div style="display:flex; justify-content:center; gap:15px; margin-top:10px; color:#fff; position:relative; z-index:10;">
+       <div class="stat-box" style="background:#8e44ad; padding: 8px 15px;">แรงลัพธ์ (&#931;F)<br><span id="val-net-force" style="font-size: 1.2em; font-weight:bold; color:#f1c40f;">0 N</span></div>
+       <div class="stat-box" style="background:#d35400; padding: 8px 15px;">ความเร่ง (a)<br><span id="val-accel" style="font-size: 1.2em; font-weight:bold; color:#f1c40f;">0.00 m/s&sup2;</span></div>
+       <div class="stat-box" style="background:#27ae60; padding: 8px 15px;">ความเร็ว (v)<br><span id="val-vel" style="font-size: 1.2em; font-weight:bold; color:#f1c40f;">0.00 m/s</span></div>
+    </div>
+    <div id="canvas-wrapper" style="margin-top:-30px; position:relative; z-index:1;"></div>`;
+
+  const sketch = (p) => {
+    let leftTeam = []; rightTeam = [];
+    let forceLeft = 0; forceRight = 0; let mass = 50;
+    let boxX, boxY, boxSize = 70;
+    let velocity = 0; acceleration = 0; isPlaying = false; lastMillis = 0; netForce = 0;
+    let winnerMsg = "";
+    const MAX_PEOPLE = 5;
+    
+    // ตัวแปรสำหรับพื้นหลังและกองเชียร์
+    let crowd = [];
+    let groundLevel;
+
+    p.setup = () => {
+      p.createCanvas(800, 400).parent('canvas-wrapper');
+      p.textAlign(p.CENTER, p.CENTER);
+      
+      groundLevel = p.height - 120; // กำหนดระดับพื้นดินใหม่ให้สูงขึ้น
+
+      // สร้างกองเชียร์แบบสุ่ม
+      for(let i=0; i<300; i++) {
+          crowd.push({
+              x: p.random(p.width),
+              y: p.random(groundLevel - 50), // กองเชียร์อยู่เหนือพื้นดิน
+              color: p.random(['#e74c3c', '#3498db', '#f1c40f', '#ecf0f1', '#9b59b6', '#2ecc71']),
+              size: p.random(5, 12)
+          });
+      }
+
+      resetSim();
+
+      document.getElementById('btn-l-adult').onclick = () => addPerson('left', 'adult', 100);
+      document.getElementById('btn-l-child').onclick = () => addPerson('left', 'child', 50);
+      document.getElementById('btn-l-undo').onclick = () => removePerson('left');
+      document.getElementById('btn-r-adult').onclick = () => addPerson('right', 'adult', 100);
+      document.getElementById('btn-r-child').onclick = () => addPerson('right', 'child', 50);
+      document.getElementById('btn-r-undo').onclick = () => removePerson('right');
+      document.getElementById('p5-start-btn').onclick = startSim;
+      document.getElementById('p5-reset-btn').onclick = resetSim;
+    };
+
+    function addPerson(side, type, force) {
+      if(isPlaying) return;
+      if (side === 'left' && leftTeam.length < MAX_PEOPLE) leftTeam.push({ type, force });
+      else if (side === 'right' && rightTeam.length < MAX_PEOPLE) rightTeam.push({ type, force });
+      else alert("ใส่คนได้สูงสุดฝั่งละ " + MAX_PEOPLE + " คนครับ!");
+      calculateForces();
+    }
+
+    function removePerson(side) {
+      if(isPlaying) return;
+      if (side === 'left' && leftTeam.length > 0) leftTeam.pop();
+      else if (side === 'right' && rightTeam.length > 0) rightTeam.pop();
+      calculateForces();
+    }
+
+    function calculateForces() {
+      forceLeft = leftTeam.reduce((sum, p) => sum + p.force, 0);
+      forceRight = rightTeam.reduce((sum, p) => sum + p.force, 0);
+      updateUI();
+    }
+
+    function startSim() {
+      if(isPlaying || winnerMsg !== "") return;
+      mass = Number(document.getElementById('inp-mass').value) || 50;
+      if(mass <= 0) { alert("มวลต้องมากกว่า 0 นะครับ"); return; }
+      netForce = forceRight - forceLeft;
+      acceleration = netForce / mass; 
+      isPlaying = true; lastMillis = p.millis();
+    }
+
+    function resetSim() {
+      boxX = p.width / 2;
+      // วางกล่องบนพื้นหญ้าใหม่
+      boxY = groundLevel - boxSize/2 + 5; 
+      velocity = 0; acceleration = 0; netForce = 0; isPlaying = false; winnerMsg = "";
+      leftTeam = []; rightTeam = []; calculateForces();
+    }
+
+    function updateUI() {
+      document.getElementById('force-left-val').innerText = forceLeft;
+      document.getElementById('force-right-val').innerText = forceRight;
+      let currentNetForce = forceRight - forceLeft;
+      document.getElementById('val-net-force').innerText = Math.abs(currentNetForce) + " N " + (currentNetForce > 0 ? "▶" : (currentNetForce < 0 ? "◀" : ""));
+      document.getElementById('val-accel').innerText = acceleration.toFixed(2) + " m/s²";
+      document.getElementById('val-vel').innerText = Math.abs(velocity).toFixed(2) + " m/s";
+    }
+
+    function drawArrow(x, y, vectorLength, color) {
+      p.push(); p.translate(x, y); p.stroke(color); p.strokeWeight(6); p.fill(color);
+      if (vectorLength > 0) { p.line(0, 0, vectorLength, 0); p.triangle(vectorLength, 0, vectorLength - 15, -10, vectorLength - 15, 10); } 
+      else if (vectorLength < 0) { p.line(0, 0, vectorLength, 0); p.triangle(vectorLength, 0, vectorLength + 15, -10, vectorLength + 15, 10); }
+      p.pop();
+    }
+
+    p.draw = () => {
+      p.background('#87CEEB'); // สีท้องฟ้า
+      
+      // วาดกองเชียร์ (จุดสีๆ ในฉากหลัง)
+      p.noStroke();
+      for(let person of crowd) {
+          p.fill(person.color);
+          // วาดตัวคนแบบง่ายๆ (วงรี)
+          p.ellipse(person.x, person.y, person.size, person.size * 1.3); 
+      }
+      
+      // วาดพื้นดินและสนามหญ้า (ให้หนาขึ้น) *แก้ไขจากโค้ดเดิมของคุณที่พื้นขาดหายไปครึ่งจอครับ*
+      p.fill('#8B4513'); p.rect(400, groundLevel, p.width, p.height - groundLevel); // ชั้นดิน
+      p.fill('#27ae60'); p.rect(400, groundLevel, p.width, 30); // ชั้นหญ้าหนาๆ
+      p.stroke(255, 100); p.strokeWeight(2);
+      for(let i = 0; i <= p.width; i+=50) { p.line(i, groundLevel, i, groundLevel + 20); } // เส้นวัดระยะบนหญ้า
+
+      // วาดเส้นชัย
+      p.stroke(255, 200); p.strokeWeight(4); p.drawingContext.setLineDash([10,10]);
+      p.line(100, groundLevel + 30, 100, groundLevel - 120); 
+      p.line(p.width - 100, groundLevel + 30, p.width - 100, groundLevel - 120);
+      p.drawingContext.setLineDash([]);
+      p.noStroke(); p.fill(255); p.textSize(14); p.textStyle(p.BOLD);
+      p.text("เส้นชัย แดง", 100, groundLevel - 130);
+      p.text("เส้นชัย ฟ้า", p.width - 100, groundLevel - 130);
+
+      if(isPlaying) {
+        let dt = (p.millis() - lastMillis) / 1000; velocity += acceleration * dt; boxX += velocity * dt * 40; lastMillis = p.millis(); updateUI();
+        if(boxX > p.width - 100) { isPlaying = false; winnerMsg = "🏆 ทีมฟ้า ชนะ!"; } 
+        else if (boxX < 100) { isPlaying = false; winnerMsg = "🏆 ทีมแดง ชนะ!"; }
+      }
+
+      let ropeY = boxY + 10; 
+      const personSpacing = 45;
+
+      p.stroke('#c0392b'); p.strokeWeight(6); let leftEnd = boxX - (leftTeam.length * personSpacing) - 30; p.line(leftEnd, ropeY, boxX, ropeY);
+      p.stroke('#2980b9'); let rightEnd = boxX + (rightTeam.length * personSpacing) + 30; p.line(boxX, ropeY, rightEnd, ropeY);
+
+      for(let i=0; i<leftTeam.length; i++) {
+          let px = boxX - 45 - (i * personSpacing);
+          p.noStroke(); p.fill(231, 76, 60, 100); p.ellipse(px, ropeY, 40, 50);
+          p.fill(255); p.textSize(leftTeam[i].type === 'adult' ? 45 : 35);
+          p.push(); p.translate(px, ropeY - 5); p.scale(-1, 1); p.text(leftTeam[i].type === 'adult' ? '👨' : '👦', 0, 0); p.pop();
+          p.fill(255); p.stroke('#c0392b'); p.strokeWeight(3); p.textSize(12); p.textStyle(p.BOLD);
+          p.text(leftTeam[i].force + "N", px, ropeY - 45);
+      }
+      for(let i=0; i<rightTeam.length; i++) {
+          let px = boxX + 45 + (i * personSpacing);
+          p.noStroke(); p.fill(52, 152, 219, 100); p.ellipse(px, ropeY, 40, 50);
+          p.fill(255); p.textSize(rightTeam[i].type === 'adult' ? 45 : 35);
+          p.text(rightTeam[i].type === 'adult' ? '👨' : '👦', px, ropeY - 5);
+          p.fill(255); p.stroke('#2980b9'); p.strokeWeight(3); p.textSize(12); p.textStyle(p.BOLD);
+          p.text(rightTeam[i].force + "N", px, ropeY - 45);
+      }
+
+      p.stroke('#e67e22'); p.strokeWeight(4); p.fill('#f39c12'); p.rectMode(p.CENTER); p.rect(boxX, boxY, boxSize, boxSize, 10);
+      p.noStroke(); p.fill(255); p.textSize(20); p.textStyle(p.BOLD);
+      p.text((isPlaying || winnerMsg !== "" ? mass : document.getElementById('inp-mass').value) + " kg", boxX, boxY);
+
+      if (forceRight > 0) drawArrow(boxX, boxY - boxSize/2 - 30, forceRight * 0.8, '#3498db');
+      if (forceLeft > 0) drawArrow(boxX, boxY - boxSize/2 - 30, -forceLeft * 0.8, '#e74c3c');
+
+      // --- ต่อส่วนที่ขาดไปของบทที่ 3 ให้ครบครับ ---
+      if (isPlaying && netForce === 0 && Math.abs(velocity) < 0.01) {
+          p.fill(255); p.stroke(0); p.strokeWeight(4); p.textSize(18);
+          p.text("สมดุล (แรงลัพธ์ = 0N) วัตถุไม่เคลื่อนที่", boxX, boxY - boxSize/2 - 60);
+      }
+
+      if (winnerMsg !== "") {
+          p.fill(0, 150); p.rectMode(p.CORNER); p.rect(0, 0, p.width, p.height);
+          p.fill(255, 215, 0); p.textSize(50); p.textStyle(p.BOLD); p.stroke(0); p.strokeWeight(5);
+          p.text(winnerMsg, p.width/2, p.height/2 - 20);
+          p.textSize(20); p.noStroke(); p.fill(255);
+          p.text("กดปุ่ม '🔄 จัดฉากใหม่' เพื่อเริ่มใหม่", p.width/2, p.height/2 + 30);
+      }
+    };
+  };
+  currentP5 = new p5(sketch);
+}
+
+// --- 6. แบบจำลองบทที่ 4 (แรงเสียดทาน - แบบดึงวัตถุ) ----------------------------------------
+function setupSimLesson4(container) {
+  container.innerHTML = `
+    <style>
+      .btn-surface { background:#fff; color:#333; border:2px solid transparent; padding:8px 15px; border-radius:5px; cursor:pointer; font-weight:bold; margin: 2px; transition: 0.2s; }
+      .btn-surface:hover { transform: scale(1.05); }
+      .btn-surface.active { border-color: #f1c40f; box-shadow: 0 0 10px #f1c40f; border-width: 3px; }
+      .input-box { display: flex; flex-direction: column; align-items: center; padding: 10px; border-radius: 8px; width: 180px; }
+      /* CSS สำหรับกล่องพิมพ์ตัวเลข ให้พื้นขาว ตัวหนังสือสีดำ พิมพ์ง่ายๆ */
+      .num-input { width: 80px; padding: 5px; margin-top: 5px; text-align: center; border-radius: 5px; border: 2px solid #ccc; font-size: 1.1em; font-weight: bold; color: #000; background: #fff; cursor: text; }
+    </style>
+    <div id="ui-container" style="display:flex; gap: 15px; justify-content: center; text-align:center; color:#fff; align-items: flex-end; flex-wrap: wrap;">
+       
+       <div class="input-box" style="background:#3498db;">
+         <span style="font-weight:bold;">🪢 แรงดึง (N):</span>
+         <input type="number" id="inp-pull" min="0" value="150" class="num-input">
+       </div>
+
+       <div class="input-box" style="background:#e67e22;">
+         <span style="font-weight:bold;">📦 มวลวัตถุ (kg):</span>
+         <input type="number" id="inp-mass" min="1" value="20" class="num-input">
+       </div>
+
+       <div style="background:#2c3e50; padding:10px; border-radius:8px;">
+         <span style="color:#fff; font-weight:bold;">ชนิดพื้นผิว (ค่าความเสียดทาน)</span><br>
+         <button class="btn-surface" id="btn-ice" style="background:#74b9ff;">🧊 น้ำแข็ง</button>
+         <button class="btn-surface active" id="btn-wood" style="background:#e1b12c;">🪵 พื้นไม้</button>
+         <button class="btn-surface" id="btn-road" style="background:#636e72; color:white;">🛣️ ยางมะตอย</button>
+       </div>
+       
+       <div>
+         <button id="p5-start-btn" style="background:#59CD90; color:white; padding:10px 20px; border-radius:5px; font-weight:bold; border:none; cursor:pointer; font-size:1.1em; transition: 0.2s;">▶️ เริ่มดึง!</button>
+         <button id="p5-reset-btn" style="background:#95a5a6; color:white; padding:10px; border-radius:5px; border:none; cursor:pointer; font-size:1.1em;">🔄 เริ่มใหม่</button>
+       </div>
+    </div>
+    
+    <div style="display:flex; justify-content:center; gap:15px; margin-top:15px; color:#fff;">
+       <div class="stat-box" style="background:#c0392b; padding: 8px 15px; border-radius:8px;">แรงเสียดทาน<br><span id="val-frict" style="font-size: 1.2em; font-weight:bold; color:#f1c40f;">0 N</span></div>
+       <div class="stat-box" style="background:#8e44ad; padding: 8px 15px; border-radius:8px;">แรงลัพธ์ (&#931;F)<br><span id="val-net-force" style="font-size: 1.2em; font-weight:bold; color:#f1c40f;">0 N</span></div>
+       <div class="stat-box" style="background:#d35400; padding: 8px 15px; border-radius:8px;">ความเร่ง (a)<br><span id="val-accel" style="font-size: 1.2em; font-weight:bold; color:#f1c40f;">0.00 m/s&sup2;</span></div>
+       <div class="stat-box" style="background:#27ae60; padding: 8px 15px; border-radius:8px;">ความเร็ว (v)<br><span id="val-vel" style="font-size: 1.2em; font-weight:bold; color:#f1c40f;">0.00 m/s</span></div>
+    </div>
+    <div id="canvas-wrapper" style="margin-top:15px; position:relative; z-index:1; width: 100%; display:flex; justify-content:center;"></div>`;
+
+  const sketch = (p) => {
+    let pullForce = 150;
+    let mass = 20;
+    let gravity = 10; 
+    let mu = 0.3; 
+    
+    let boxX = 150, boxY;
+    let boxSize = 60;
+    let velocity = 0;
+    let acceleration = 0;
+    let isPlaying = false;
+    let lastMillis = 0;
+    let surfaceType = 'wood';
+    let endMsg = "";
+    let groundLevel;
+
+    p.setup = () => {
+      // ดึงความกว้างของหน้าจอเว็บแบบไดนามิก
+      let canvasWidth = document.getElementById('canvas-wrapper').clientWidth || window.innerWidth * 0.9;
+      p.createCanvas(canvasWidth, 350).parent('canvas-wrapper');
+      p.textAlign(p.CENTER, p.CENTER);
+      groundLevel = p.height - 100;
+      boxY = groundLevel - boxSize/2;
+
+      let inpPull = document.getElementById('inp-pull');
+      let inpMass = document.getElementById('inp-mass');
+      
+      inpPull.oninput = () => { 
+          if(inpPull.value < 0) inpPull.value = 0; 
+          pullForce = Number(inpPull.value); 
+          if(!isPlaying) updatePhysicsPreview(); 
+      };
+      inpMass.oninput = () => { 
+          if(inpMass.value < 1) inpMass.value = 1; 
+          mass = Number(inpMass.value); 
+          if(!isPlaying) updatePhysicsPreview(); 
+      };
+
+      const setSurface = (type, muValue, btnId) => {
+        surfaceType = type; mu = muValue;
+        document.querySelectorAll('.btn-surface').forEach(b => b.classList.remove('active'));
+        document.getElementById(btnId).classList.add('active');
+        if(!isPlaying) updatePhysicsPreview();
+      };
+      
+      document.getElementById('btn-ice').onclick = () => setSurface('ice', 0.05, 'btn-ice');
+      document.getElementById('btn-wood').onclick = () => setSurface('wood', 0.3, 'btn-wood');
+      document.getElementById('btn-road').onclick = () => setSurface('road', 0.7, 'btn-road');
+
+      document.getElementById('p5-start-btn').onclick = startSim;
+      document.getElementById('p5-reset-btn').onclick = resetSim;
+      
+      updatePhysicsPreview();
+    };
+
+    function updatePhysicsPreview() {
+      let maxFriction = mu * mass * gravity;
+      let actualFriction = 0;
+      let netForce = 0;
+
+      if (pullForce <= maxFriction) {
+          actualFriction = pullForce;
+          netForce = 0;
+      } else {
+          actualFriction = maxFriction;
+          netForce = pullForce - actualFriction;
+      }
+
+      document.getElementById('val-frict').innerText = actualFriction.toFixed(1) + " N (สูงสุด " + maxFriction.toFixed(1) + ")";
+      document.getElementById('val-net-force').innerText = netForce.toFixed(1) + " N";
+      document.getElementById('val-accel').innerText = (netForce / mass).toFixed(2) + " m/s²";
+    }
+
+    function startSim() {
+      if(isPlaying || endMsg !== "") return;
+      let maxFriction = mu * mass * gravity;
+      if (pullForce > maxFriction) {
+          acceleration = (pullForce - maxFriction) / mass;
+          isPlaying = true;
+          lastMillis = p.millis();
+      } else {
+          alert("แรงดึงน้อยเกินไป! ไม่สามารถเอาชนะแรงเสียดทานได้ (วัตถุไม่ขยับ)");
+      }
+    }
+
+    function resetSim() {
+      boxX = 150; velocity = 0; acceleration = 0; isPlaying = false; endMsg = "";
+      updatePhysicsPreview();
+    }
+
+    function drawArrow(x, y, vectorLength, color, label) {
+      if(Math.abs(vectorLength) < 1) return;
+      p.push(); p.translate(x, y); p.stroke(color); p.strokeWeight(5); p.fill(color);
+      let arrowLen = p.constrain(vectorLength * 0.5, -150, 150); 
+      if (arrowLen > 0) {
+        p.line(0, 0, arrowLen, 0); p.triangle(arrowLen, 0, arrowLen - 12, -8, arrowLen - 12, 8);
+        p.noStroke(); p.text(label, arrowLen/2, -15);
+      } else if (arrowLen < 0) {
+        p.line(0, 0, arrowLen, 0); p.triangle(arrowLen, 0, arrowLen + 12, -8, arrowLen + 12, 8);
+        p.noStroke(); p.text(label, arrowLen/2, -15);
+      }
+      p.pop();
+    }
+
+    p.draw = () => {
+      p.background('#87CEEB'); 
+      
+      // *** ใส่โค้ดแก้บั๊กตรงนี้ครับ เพื่อให้วาดพื้นเริ่มจากมุมซ้ายบนเสมอ ***
+      p.rectMode(p.CORNER); 
+
+      p.noStroke();
+      if (surfaceType === 'ice') {
+          p.fill('#c8d6e5'); p.rect(0, groundLevel, p.width, p.height - groundLevel);
+          p.fill(255, 100); p.rect(0, groundLevel, p.width, 10); 
+      } else if (surfaceType === 'wood') {
+          p.fill('#d35400'); p.rect(0, groundLevel, p.width, p.height - groundLevel);
+          
+          p.stroke('#e67e22'); p.strokeWeight(4);
+          p.line(0, groundLevel, p.width, groundLevel);
+          
+          p.strokeWeight(2);
+          let dropHeight = p.height - groundLevel; 
+          for(let i = -100; i < p.width; i += 40) {
+             p.line(i, groundLevel, i + dropHeight, p.height); 
+          }
+      } else {
+          p.fill('#2d3436'); p.rect(0, groundLevel, p.width, p.height - groundLevel);
+          p.fill(255, 50); p.noStroke();
+          let stoneCount = p.width / 2.5; 
+          p.randomSeed(42); 
+          for(let i=0; i<stoneCount; i++) p.ellipse(p.random(p.width), p.random(groundLevel, p.height), 3, 3); 
+      }
+
+      if(isPlaying) {
+        let dt = (p.millis() - lastMillis) / 1000;
+        velocity += acceleration * dt;
+        boxX += velocity * dt * 50; 
+        lastMillis = p.millis();
+        
+        document.getElementById('val-vel').innerText = velocity.toFixed(2) + " m/s";
+
+        if(boxX > p.width - 150) { 
+            isPlaying = false;
+            endMsg = "ลากทะลุขอบจอไปแล้ว! 🚀";
+        }
+      }
+
+      let boxScale = p.map(mass, 10, 100, 40, 90); 
+      
+      // วาดเชือกลาก
+      p.stroke('#bdc3c7'); p.strokeWeight(4);
+      p.line(boxX + boxScale/2, groundLevel - boxScale/2, boxX + boxScale/2 + 80, groundLevel - boxScale/2);
+
+      // วาดคนดึง
+      p.noStroke();
+      p.textSize(50);
+      p.push();
+      p.translate(boxX + boxScale/2 + 90, groundLevel - 30);
+      p.scale(-1, 1);
+      p.text("🏃‍♂️", 0, 0);
+      p.pop();
+
+      // วาดกล่อง (ตรงนี้ตั้งค่าเป็น CENTER เพื่อวาดกล่องจากตรงกลาง)
+      p.stroke('#8e44ad'); p.strokeWeight(3); p.fill('#9b59b6');
+      p.rectMode(p.CENTER); 
+      p.rect(boxX, groundLevel - boxScale/2, boxScale, boxScale, 5);
+      p.noStroke(); p.fill(255); p.textSize(16); p.textStyle(p.BOLD);
+      p.text(mass + "kg", boxX, groundLevel - boxScale/2);
+
+      let maxFriction = mu * mass * gravity;
+      let actualFriction = pullForce <= maxFriction && !isPlaying ? pullForce : maxFriction;
+      
+      drawArrow(boxX + boxScale/2, groundLevel - boxScale/2 - 20, pullForce, '#2ecc71', 'F ดึง');
+      drawArrow(boxX, groundLevel, -actualFriction, '#e74c3c', 'f เสียดทาน');
+
+      if(!isPlaying && endMsg === "") {
+          p.fill(0); p.textSize(16); p.noStroke();
+          if (pullForce <= maxFriction) {
+              p.text("⚠️ แรงดึงไม่พอ! (แรงลัพธ์ = 0) วัตถุอยู่นิ่ง", p.width/2, 50);
+          } else {
+              p.text("✅ แรงดึงชนะแรงเสียดทานแล้ว! พร้อมเคลื่อนที่", p.width/2, 50);
+          }
+      }
+
+      if (endMsg !== "") {
+          p.fill(0, 150); p.rectMode(p.CORNER); p.rect(0, 0, p.width, p.height);
+          p.fill(255); p.textSize(40); p.textStyle(p.BOLD);
+          p.text(endMsg, p.width/2, p.height/2);
+      }
+    };
+  };
+  currentP5 = new p5(sketch);
+}
+
+// --- 7. แบบจำลองบทที่ 5 (ความหนาแน่น & การหดตัวของลูกโป่ง) ----------------------------------------
+function setupSimLesson5(container) {
+  container.innerHTML = `
+    <style>
+      .btn-fluid { background:#fff; color:#333; border:2px solid transparent; padding:8px 15px; border-radius:5px; cursor:pointer; font-weight:bold; margin: 2px; transition: 0.2s; }
+      .btn-fluid:hover { transform: scale(1.05); }
+      .btn-fluid.active { border-color: #f1c40f; box-shadow: 0 0 10px #f1c40f; border-width: 3px; }
+      .input-box { display: flex; flex-direction: column; align-items: center; padding: 10px; border-radius: 8px; width: 180px; }
+      .num-input { width: 80px; padding: 5px; margin-top: 5px; text-align: center; border-radius: 5px; border: 2px solid #ccc; font-size: 1.1em; font-weight: bold; color: #000; background: #fff; }
+    </style>
+    
+    <div id="ui-container" style="display:flex; gap: 15px; justify-content: center; text-align:center; color:#fff; align-items: flex-end; flex-wrap: wrap;">
+       <div class="input-box" style="background:#2980b9;">
+         <span style="font-weight:bold;">📏 ความลึก (m):</span>
+         <input type="number" id="inp-depth" min="0" max="200" value="50" class="num-input">
+       </div>
+
+       <div style="background:#2c3e50; padding:10px; border-radius:8px;">
+         <span style="color:#fff; font-weight:bold;">ชนิดของเหลว (ความหนาแน่นต่างกัน)</span><br>
+         <button class="btn-fluid" id="btn-oil" style="background:#f1c40f;">🌻 น้ำมัน ($\rho \approx 850$)</button>
+         <button class="btn-fluid active" id="btn-fresh" style="background:#3498db; color:white;">💧 น้ำจืด ($\rho = 1000$)</button>
+         <button class="btn-fluid" id="btn-sea" style="background:#2980b9; color:white;">🌊 น้ำทะเล ($\rho = 1025$)</button>
+       </div>
+    </div>
+    
+    <div style="display:flex; justify-content:center; gap:15px; margin-top:15px; color:#fff;">
+       <div style="background:#2ecc71; padding: 10px 20px; border-radius:8px; text-align:center;">
+          ความหนาแน่น ($\rho$)<br>
+          <span id="val-rho" style="font-size: 1.3em; font-weight:bold;">1000 kg/m³</span>
+       </div>
+       <div style="background:#e74c3c; padding: 10px 20px; border-radius:8px; text-align:center;">
+          ความดันรวม ($P_{total}$)<br>
+          <span id="val-press" style="font-size: 1.3em; font-weight:bold;">-</span>
+       </div>
+    </div>
+    
+    <div id="canvas-wrapper5" style="margin-top:15px; width: 100%; display:flex; justify-content:center;"></div>
+  `;
+
+  const sketch = (p) => {
+    let depth = 50;
+    let rho = 1000; 
+    let g = 9.8;
+    let pAtm = 101325; 
+    let fluidType = 'fresh';
+    let colors = { 
+        fresh: 'rgba(52, 152, 219, 0.6)', 
+        sea: 'rgba(41, 128, 185, 0.7)', 
+        oil: 'rgba(241, 196, 15, 0.5)' 
+    };
+
+    p.setup = () => {
+      let canvasWidth = document.getElementById('canvas-wrapper5').clientWidth || 800;
+      p.createCanvas(canvasWidth, 480).parent('canvas-wrapper5');
+      
+      let inpDepth = document.getElementById('inp-depth');
+      inpDepth.oninput = () => {
+        depth = p.constrain(Number(inpDepth.value), 0, 200);
+        updatePhysics();
+      };
+
+      const setFluid = (type, density, btnId) => {
+        fluidType = type; rho = density;
+        document.querySelectorAll('.btn-fluid').forEach(b => b.classList.remove('active'));
+        document.getElementById(btnId).classList.add('active');
+        updatePhysics();
+      };
+
+      document.getElementById('btn-oil').onclick = () => setFluid('oil', 850, 'btn-oil');
+      document.getElementById('btn-fresh').onclick = () => setFluid('fresh', 1000, 'btn-fresh');
+      document.getElementById('btn-sea').onclick = () => setFluid('sea', 1025, 'btn-sea');
+
+      updatePhysics();
+    };
+
+    function updatePhysics() {
+      let pGauge = rho * g * depth;
+      let pTotal = pAtm + pGauge;
+      document.getElementById('val-rho').innerText = rho + " kg/m³";
+      document.getElementById('val-press').innerText = pTotal.toLocaleString() + " Pa";
+    }
+
+    p.draw = () => {
+      p.background(255);
+      p.rectMode(p.CORNER);
+
+      let tankW = 400;
+      let tankH = 380;
+      let startX = p.width/2 - tankW/2;
+      let startY = 40;
+
+      // วาดของเหลว
+      p.noStroke();
+      p.fill(colors[fluidType]);
+      p.rect(startX, startY, tankW, tankH);
+      
+      // ขอบถัง
+      p.stroke(100); p.strokeWeight(4); p.noFill();
+      p.rect(startX, startY, tankW, tankH);
+
+      // --- ฟิสิกส์การหดตัว ---
+      let pTotal = pAtm + (rho * g * depth);
+      let volRatio = pAtm / pTotal; // V2/V1 = P1/P2
+      let radiusRatio = Math.pow(volRatio, 1/3); // r2/r1 = (V2/V1)^(1/3)
+      
+      let baseSize = 100; // ขนาดลูกโป่งที่ผิวน้ำ
+      let currentSize = baseSize * radiusRatio;
+
+      let visualDepth = p.map(depth, 0, 200, 0, tankH - 60);
+      let ballX = startX + tankW/2;
+      let ballY = startY + visualDepth;
+
+      // 1. วาด "เงาลูกโป่งเดิม" (Ghost Size) เพื่อเปรียบเทียบ
+      p.noStroke();
+      p.fill(200, 200, 200, 100);
+      p.ellipse(ballX, ballY, baseSize, baseSize * 1.2);
+      p.fill(100); p.textSize(12); p.textAlign(p.CENTER);
+      p.text("ขนาดเดิมที่ผิวน้ำ", ballX, ballY + (baseSize*0.7));
+
+      // 2. วาดลูกโป่งจริง
+      p.push();
+      p.translate(ballX, ballY);
+      
+      // ตัวลูกโป่ง
+      p.fill(231, 76, 60); // สีแดงสด
+      p.stroke(192, 57, 43); p.strokeWeight(2);
+      p.ellipse(0, 0, currentSize, currentSize * 1.2);
+      
+      // แสงสะท้อนบนลูกโป่ง
+      p.noStroke(); p.fill(255, 150);
+      p.ellipse(-currentSize/4, -currentSize/3, currentSize/4, currentSize/5);
+
+      // 3. วาดลูกศรแรงดัน (ยิ่งลึก ลูกศรยิ่งยาวและเข้ม)
+      let arrowAlpha = p.map(depth, 0, 200, 50, 255);
+      p.stroke(255, arrowAlpha); p.strokeWeight(2);
+      let arrowCount = 8;
+      let forceLen = p.map(rho * g * depth, 0, 2000000, 5, 30); // ความยาวลูกศรตามแรงดัน
+      
+      for(let i=0; i<arrowCount; i++) {
+        let angle = p.TWO_PI / arrowCount * i;
+        let x1 = p.cos(angle) * (currentSize/2 + forceLen + 5);
+        let y1 = p.sin(angle) * (currentSize/2 + forceLen + 5);
+        let x2 = p.cos(angle) * (currentSize/2 + 2);
+        let y2 = p.sin(angle) * (currentSize/2 + 2);
+        p.line(x1, y1, x2, y2);
+        // หัวลูกศร
+        p.push();
+        p.translate(x2, y2);
+        p.rotate(angle + p.PI);
+        p.line(0, 0, 5, 3);
+        p.line(0, 0, 5, -3);
+        p.pop();
+      }
+      p.pop();
+
+      // ไม้บรรทัด
+      p.stroke(0); p.strokeWeight(1); p.fill(0);
+      for(let i=0; i<=200; i+=50) {
+          let y = p.map(i, 0, 200, startY, startY + tankH - 60);
+          p.line(startX - 10, y, startX, y);
+          p.textAlign(p.RIGHT); p.text(i + "m", startX - 15, y + 5);
+      }
+
+      // สรุปผลด้านล่าง
+      p.noStroke(); p.textAlign(p.CENTER); p.textSize(15); p.textStyle(p.BOLD);
+      let diffPercent = ((1 - radiusRatio) * 100).toFixed(1);
+      p.text("ที่ความหนาแน่น " + rho + " kg/m³ ลูกโป่งหดตัวลงไปแล้ว " + diffPercent + "%", p.width/2, startY + tankH + 30);
+    };
+  };
+
+  if (window.currentP5Instance) window.currentP5Instance.remove();
+  window.currentP5Instance = new p5(sketch);
+}
+
+// --- 8. แบบจำลองบทที่ 6: แรงพยุง (ฉบับ ม.2 ปล่อยวัตถุจม/ลอยอิสระ) ----------------------------------------
+function setupSimLesson6(container) {
+  container.innerHTML = `
+    <style>
+      .control-panel { background:#34495e; padding:15px; border-radius:15px; color:white; display:grid; grid-template-columns: 1fr 1fr; gap:10px; margin-bottom:10px; }
+      .btn-opt { background:#ecf0f1; border:none; padding:10px; border-radius:8px; cursor:pointer; font-weight:bold; transition:0.2s; width:100%; margin-top:5px; }
+      .btn-opt.active { background:#2ecc71; color:white; box-shadow: 0 0 10px rgba(46, 204, 113, 0.5); }
+      .stat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; margin-top:10px; }
+      .stat-card { background:#fff; padding:12px; border-radius:10px; text-align:center; border-bottom: 4px solid #ddd; }
+      .stat-label { font-size: 0.8em; color: #666; display:block; font-weight:bold; margin-bottom:5px; }
+      .stat-val { font-size: 1.1em; font-weight: bold; color: #2c3e50; }
+    </style>
+    
+    <div class="control-panel">
+       <div>
+         <label>💧 เลือกของไหล ($\rho$):</label><br>
+         <button class="btn-opt" id="f-oil">🌻 น้ำมัน (850)</button>
+         <button class="btn-opt active" id="f-fresh">💧 น้ำจืด (1000)</button>
+         <button class="btn-opt" id="f-salt">🌊 น้ำทะเล (1025)</button>
+       </div>
+       <div>
+         <label>🛶 เปลี่ยนรูปร่าง:</label><br>
+         <button class="btn-opt active" id="s-sphere">🔴 ก้อนกลม (จมง่าย)</button>
+         <button class="btn-opt" id="s-boat">🛶 รูปเรือ (ลอยง่าย)</button>
+       </div>
+       <div style="grid-column: span 2; text-align:center; background: rgba(0,0,0,0.2); padding: 10px; border-radius: 8px;">
+         <label>⚖️ ปรับน้ำหนักวัตถุ ($W$): <b id="mass-label">0.5</b> kg</label><br>
+         <input type="range" id="mass-slider" min="0.1" max="2.0" step="0.1" value="0.5" style="width:80%;">
+       </div>
+    </div>
+
+    <div class="stat-grid">
+       <div class="stat-card" style="border-color:#e67e22;">
+         <span class="stat-label">น้ำหนักวัตถุ ($W$)</span>
+         <span class="stat-val" id="v-w">0 N</span>
+       </div>
+       <div class="stat-card" style="border-color:#2ecc71;">
+         <span class="stat-label">แรงพยุง ($F_b$)</span>
+         <span class="stat-val" id="v-fb">0 N</span>
+       </div>
+       <div class="stat-card" style="border-color:#3498db;">
+         <span class="stat-label">สถานะแรงลัพธ์</span>
+         <span id="v-status" style="font-weight:bold; font-size:0.9em;">-</span>
+       </div>
+    </div>
+    
+    <div id="canvas-wrapper6" style="margin-top:10px; width: 100%; display:flex; justify-content:center;"></div>
+  `;
+
+  const sketch = (p) => {
+    let g = 9.8;
+    let mass = 0.5; 
+    let rhoFluid = 1000;
+    let shape = 'sphere';
+    let waterLevelY = 200;
+    
+    // ตัวแปรด้านการเคลื่อนที่
+    let objY = 50; 
+    let velY = 0;
+    let accY = 0;
+
+    p.setup = () => {
+      let canvasWidth = document.getElementById('canvas-wrapper6').clientWidth || 600;
+      p.createCanvas(canvasWidth, 450).parent('canvas-wrapper6');
+      
+      document.getElementById('f-oil').onclick = () => { rhoFluid = 850; updateBtns('f', 'f-oil'); resetPos(); };
+      document.getElementById('f-fresh').onclick = () => { rhoFluid = 1000; updateBtns('f', 'f-fresh'); resetPos(); };
+      document.getElementById('f-salt').onclick = () => { rhoFluid = 1025; updateBtns('f', 'f-salt'); resetPos(); };
+      document.getElementById('s-sphere').onclick = () => { shape = 'sphere'; updateBtns('s', 's-sphere'); resetPos(); };
+      document.getElementById('s-boat').onclick = () => { shape = 'boat'; updateBtns('s', 's-boat'); resetPos(); };
+      document.getElementById('mass-slider').oninput = (e) => { 
+        mass = Number(e.target.value); 
+        document.getElementById('mass-label').innerText = mass.toFixed(1);
+      };
+    };
+
+    function updateBtns(prefix, activeId) {
+      document.querySelectorAll(`button[id^="${prefix}-"]`).forEach(b => b.classList.remove('active'));
+      document.getElementById(activeId).classList.add('active');
+    }
+
+    function resetPos() { objY = 50; velY = 0; }
+
+    p.draw = () => {
+      p.background(255);
+      let centerX = p.width / 2;
+      let tankBottomY = 400;
+
+      // 1. วาดน้ำ
+      p.noStroke();
+      let fCol = rhoFluid === 850 ? [241, 196, 15, 100] : (rhoFluid === 1000 ? [52, 152, 219, 100] : [41, 128, 185, 150]);
+      p.fill(fCol);
+      p.rect(centerX - 150, waterLevelY, 300, tankBottomY - waterLevelY);
+      p.stroke(44, 62, 80); p.strokeWeight(3); p.noFill();
+      p.rect(centerX - 150, 80, 300, 320); // ถัง
+
+      // 2. คำนวณฟิสิกส์ (แรงพยุง)
+      let W = mass * g;
+      let objWidth = (shape === 'sphere') ? 50 : 120;
+      let objHeight = (shape === 'sphere') ? 50 : 40;
+      
+      // ปริมาตรวัตถุ (m^3)
+      let vTotal = (shape === 'sphere') ? 0.0004 : 0.0022; 
+      
+      // คำนวณส่วนที่จม
+      let submergedHeight = p.constrain((objY + objHeight) - waterLevelY, 0, objHeight);
+      let vSub = (submergedHeight / objHeight) * vTotal;
+      let Fb = rhoFluid * g * vSub;
+
+      // คำนวณแรงลัพธ์และแรงต้านน้ำ (Drag)
+      let F_net = W - Fb;
+      if (submergedHeight > 0) F_net -= velY * 2.5; // แรงต้านน้ำเบาๆ ให้ดูนุ่มนวล
+
+      accY = F_net / mass;
+      velY += accY * 0.1;
+      objY += velY;
+
+      // ขอบเขต (ติดพื้น หรือ ติดเพดาน)
+      if (objY + objHeight > tankBottomY) {
+        objY = tankBottomY - objHeight;
+        velY *= -0.2; // เด้งเบาๆ
+      }
+
+      // อัปเดต UI
+      document.getElementById('v-w').innerText = W.toFixed(2) + " N";
+      document.getElementById('v-fb').innerText = Fb.toFixed(2) + " N";
+      let statusEl = document.getElementById('v-status');
+      if (Math.abs(velY) < 0.1 && submergedHeight > 0) {
+        if (objY + objHeight >= tankBottomY - 1) {
+          statusEl.innerText = "จมก้นถัง (Sunk)"; statusEl.style.color = "#e74c3c";
+        } else {
+          statusEl.innerText = "ลอยสมดุล (Floating)"; statusEl.style.color = "#2ecc71";
+        }
+      } else {
+        statusEl.innerText = "กำลังเคลื่อนที่..."; statusEl.style.color = "#3498db";
+      }
+
+      // 3. วาดวัตถุ
+      p.push();
+      p.translate(centerX, objY);
+      p.fill(230, 126, 34); p.stroke(186, 100, 26); p.strokeWeight(2);
+      if(shape === 'sphere') {
+        p.ellipse(0, objHeight/2, objWidth, objHeight);
+      } else {
+        p.beginShape();
+        p.vertex(-objWidth/2, 0); p.vertex(objWidth/2, 0);
+        p.vertex(objWidth/3, objHeight); p.vertex(-objWidth/3, objHeight);
+        p.endShape(p.CLOSE);
+      }
+      p.pop();
+
+      // 4. วาดลูกศรแรง
+      if (submergedHeight > 0) {
+        drawForceArrow(p, centerX + 60, objY + objHeight/2, W * 15, '#e67e22', "W");
+        drawForceArrow(p, centerX - 60, objY + objHeight/2, -Fb * 15, '#2ecc71', "Fb");
+      } else {
+        drawForceArrow(p, centerX + 60, objY + objHeight/2, W * 15, '#e67e22', "W");
+      }
+      
+      // เส้นระดับน้ำ
+      p.stroke(255, 0, 0, 100); p.strokeWeight(1);
+      p.drawingContext.setLineDash([5, 5]);
+      p.line(centerX - 150, waterLevelY, centerX + 150, waterLevelY);
+      p.drawingContext.setLineDash([]);
+    };
+
+    function drawForceArrow(p, x, y, len, col, label) {
+      if (Math.abs(len) < 1) return;
+      p.stroke(col); p.strokeWeight(4); p.fill(col);
+      p.line(x, y, x, y + len);
+      let head = len > 0 ? 8 : -8;
+      p.triangle(x, y + len, x-6, y+len-head, x+6, y+len-head);
+      p.noStroke(); p.textSize(14); p.textStyle(p.BOLD);
+      p.text(label, x + (len>0?15:-15), y + len/2);
+    }
+  };
+
+  if (window.currentP5Instance) window.currentP5Instance.remove();
+  window.currentP5Instance = new p5(sketch);
+}
+
+// --- 9. แบบจำลองบทที่ 7 (โมเมนต์ของแรง - คานสมดุลเน้นตัวเลข) ----------------------------------------
+function setupSimLesson7(container) {
+  container.innerHTML = `
+    <style>
+      .control-panel { background:#2c3e50; padding:15px; border-radius:15px; color:white; margin-bottom:10px; font-family: 'Sarabun', sans-serif; }
+      .input-row { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 10px; }
+      .control-box { background: rgba(255,255,255,0.1); padding: 10px; border-radius: 8px; }
+      .stat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px; }
+      .stat-card { background:#fff; padding:12px; border-radius:10px; text-align:center; border-bottom: 4px solid #ddd; color: #333; }
+      .formula-box { background: #fdf2e9; border: 1px solid #e67e22; padding: 12px; border-radius: 8px; font-size: 1em; text-align: center; color: #d35400; font-weight: bold; }
+      .highlight { font-size: 1.3em; font-weight: bold; }
+      input[type=range] { width: 100%; cursor: pointer; }
+    </style>
+    
+    <div class="control-panel">
+       <div style="text-align:center; margin-bottom:15px; font-size:1.1em; font-weight:bold;">
+         ⚖️ ทดลองสมดุลของคาน ($M = F \\times d$)
+       </div>
+       
+       <div class="input-row">
+         <div class="control-box" style="border-left: 4px solid #3498db;">
+           <label>🔵 แรงฝั่งซ้าย ($F_1$): <b id="f1-label" style="color:#3498db;">20</b> N</label>
+           <input type="range" id="slider-f1" min="5" max="50" step="1" value="20">
+           <div style="margin-top:10px;"></div>
+           <label>📏 ระยะซ้าย ($d_1$): <b id="d1-label" style="color:#3498db;">2.0</b> m</label>
+           <input type="range" id="slider-d1" min="0.5" max="4.0" step="0.1" value="2.0">
+         </div>
+         
+         <div class="control-box" style="border-right: 4px solid #e74c3c; text-align: right;">
+           <label>🔴 แรงฝั่งขวา ($F_2$): <b id="f2-label" style="color:#e74c3c;">20</b> N</label>
+           <input type="range" id="slider-f2" min="5" max="50" step="1" value="20">
+           <div style="margin-top:10px;"></div>
+           <label>📏 ระยะขวา ($d_2$): <b id="d2-label" style="color:#e74c3c;">2.0</b> m</label>
+           <input type="range" id="slider-d2" min="0.5" max="4.0" step="0.1" value="2.0">
+         </div>
+       </div>
+    </div>
+
+    <div class="stat-grid">
+       <div class="stat-card" style="border-color:#3498db;">
+         <span style="font-size:0.85em; font-weight:bold;">โมเมนต์ทวนเข็ม ($M_{ทวน}$)</span><br>
+         <span id="v-m-counter" class="highlight" style="color:#3498db;">0 N·m</span>
+       </div>
+       <div class="stat-card" style="border-color:#e74c3c;">
+         <span style="font-size:0.85em; font-weight:bold;">โมเมนต์ตามเข็ม ($M_{ตาม}$)</span><br>
+         <span id="v-m-clock" class="highlight" style="color:#e74c3c;">0 N·m</span>
+       </div>
+    </div>
+
+    <div class="formula-box" id="logic-text">คานสมดุลเพราะ $\\sum M = 0$</div>
+    
+    <div id="canvas-wrapper7" style="margin-top:10px; width: 100%; display:flex; justify-content:center;"></div>
+  `;
+
+  const sketch = (p) => {
+    let f1 = 20, d1 = 2.0;
+    let f2 = 20, d2 = 2.0;
+    let beamAngle = 0;
+
+    p.setup = () => {
+      let canvasWidth = document.getElementById('canvas-wrapper7').clientWidth || 600;
+      p.createCanvas(canvasWidth, 350).parent('canvas-wrapper7');
+      
+      document.getElementById('slider-f1').oninput = (e) => { f1 = Number(e.target.value); updateUI(); };
+      document.getElementById('slider-d1').oninput = (e) => { d1 = Number(e.target.value); updateUI(); };
+      document.getElementById('slider-f2').oninput = (e) => { f2 = Number(e.target.value); updateUI(); };
+      document.getElementById('slider-d2').oninput = (e) => { d2 = Number(e.target.value); updateUI(); };
+      
+      updateUI();
+    };
+
+    function updateUI() {
+      document.getElementById('f1-label').innerText = f1;
+      document.getElementById('d1-label').innerText = d1.toFixed(1);
+      document.getElementById('f2-label').innerText = f2;
+      document.getElementById('d2-label').innerText = d2.toFixed(1);
+    }
+
+    p.draw = () => {
+      p.background(252);
+      
+      let centerX = p.width / 2;
+      let centerY = 200;
+      let scalePixels = 50; // 1 เมตร = 50 พิกเซล
+      
+      let m1 = f1 * d1; // ทวนเข็ม
+      let m2 = f2 * d2; // ตามเข็ม
+      
+      // อัปเดต UI
+      document.getElementById('v-m-counter').innerText = m1.toFixed(1) + " N·m";
+      document.getElementById('v-m-clock').innerText = m2.toFixed(1) + " N·m";
+
+      let logicText = document.getElementById('logic-text');
+      if (Math.abs(m1 - m2) < 0.1) {
+        logicText.innerHTML = "✅ <b>สมดุลการหมุน:</b> $M_{ทวน} = M_{ตาม}$ วัตถุอยู่นิ่ง";
+        beamAngle = p.lerp(beamAngle, 0, 0.1);
+      } else if (m1 > m2) {
+        logicText.innerHTML = `⬅️ <b>คานเอียงซ้าย</b> เพราะ $M_{ทวน}$ (${m1.toFixed(1)}) > $M_{ตาม}$ (${m2.toFixed(1)})`;
+        beamAngle = p.lerp(beamAngle, -0.2, 0.1);
+      } else {
+        logicText.innerHTML = `➡️ <b>คานเอียงขวา</b> เพราะ $M_{ตาม}$ (${m2.toFixed(1)}) > $M_{ทวน}$ (${m1.toFixed(1)})`;
+        beamAngle = p.lerp(beamAngle, 0.2, 0.1);
+      }
+
+      // วาดฐานจุดหมุน
+      p.fill(127, 140, 141); p.noStroke();
+      p.triangle(centerX, centerY, centerX - 20, centerY + 50, centerX + 20, centerY + 50);
+      p.fill(0); p.ellipse(centerX, centerY, 8, 8); // หมุด
+
+      p.push();
+      p.translate(centerX, centerY);
+      p.rotate(beamAngle); // คานเอียงตามโมเมนต์
+      
+      // วาดคาน
+      p.stroke(44, 62, 80); p.strokeWeight(8); 
+      p.line(-220, 0, 220, 0);
+      
+      // ขีดสเกลบนคาน (ทุกๆ 1 เมตร)
+      p.stroke(255); p.strokeWeight(2);
+      for(let i = -4; i <= 4; i++) {
+        if(i !== 0) p.line(i * scalePixels, -4, i * scalePixels, 4);
+      }
+
+      // วาดฝั่งซ้าย (ทวนเข็ม)
+      let pos1 = -d1 * scalePixels;
+      let w1 = p.map(f1, 5, 50, 30, 60); // ขนาดกล่องตามน้ำหนัก
+      
+      p.fill(52, 152, 219); p.noStroke();
+      p.rectMode(p.CENTER);
+      p.rect(pos1, -w1/2 - 4, w1, w1, 5); // กล่อง
+      
+      // ข้อความแรง (F1)
+      p.fill(255); p.textAlign(p.CENTER, p.CENTER); p.textSize(14); p.textStyle(p.BOLD);
+      p.text(`F=${f1}N`, pos1, -w1/2 - 4);
+      
+      // เส้นบอกระยะ (d1)
+      drawDimensionLine(p, 0, pos1, 30, `d = ${d1.toFixed(1)} m`, '#2980b9');
+
+      // วาดฝั่งขวา (ตามเข็ม)
+      let pos2 = d2 * scalePixels;
+      let w2 = p.map(f2, 5, 50, 30, 60);
+      
+      p.fill(231, 76, 60); p.noStroke();
+      p.rect(pos2, -w2/2 - 4, w2, w2, 5);
+      
+      // ข้อความแรง (F2)
+      p.fill(255); p.textAlign(p.CENTER, p.CENTER); p.textSize(14); p.textStyle(p.BOLD);
+      p.text(`F=${f2}N`, pos2, -w2/2 - 4);
+      
+      // เส้นบอกระยะ (d2)
+      drawDimensionLine(p, 0, pos2, 30, `d = ${d2.toFixed(1)} m`, '#c0392b');
+
+      p.pop();
+    };
+
+    // ฟังก์ชันวาดเส้นบอกระยะ (Dimension line) ใต้คาน
+    function drawDimensionLine(p, startX, endX, yOffset, label, color) {
+      p.stroke(color); p.strokeWeight(2);
+      
+      // เส้นหลัก
+      p.line(startX, yOffset, endX, yOffset);
+      
+      // ขีดขอบ
+      p.line(startX, yOffset - 5, startX, yOffset + 5);
+      p.line(endX, yOffset - 5, endX, yOffset + 5);
+      
+      // ลูกศร
+      let dir = startX < endX ? 1 : -1;
+      p.fill(color); p.noStroke();
+      p.triangle(endX, yOffset, endX - dir*8, yOffset - 4, endX - dir*8, yOffset + 4);
+      p.triangle(startX, yOffset, startX + dir*8, yOffset - 4, startX + dir*8, yOffset + 4);
+      
+      // ข้อความระยะ
+      p.fill(color); p.noStroke();
+      p.textAlign(p.CENTER, p.TOP); p.textSize(14); p.textStyle(p.BOLD);
+      p.text(label, (startX + endX) / 2, yOffset + 8);
+    }
+  };
+
+  if (window.currentP5Instance) window.currentP5Instance.remove();
+  window.currentP5Instance = new p5(sketch);
+}
+
+// --- 10. แบบจำลองบทที่ 8: แรงและสนามของแรง (อัปเดตฟิสิกส์ประจุ & เข็มทิศ) ---
+function setupSimLesson8(container) {
+  container.innerHTML = `
+    <style>
+      .control-panel { background:#2c3e50; padding:15px; border-radius:15px; color:white; margin-bottom:10px; font-family: 'Sarabun', sans-serif; }
+      .mode-switch { display: flex; gap: 5px; margin-bottom: 15px; background: rgba(0,0,0,0.2); padding: 5px; border-radius: 10px; }
+      .btn-mode { flex: 1; padding: 10px; border: none; border-radius: 8px; cursor: pointer; font-weight: bold; background: transparent; color: #fff; transition: 0.3s; }
+      .btn-mode.active { background: #e67e22; box-shadow: 0 2px 5px rgba(0,0,0,0.2); }
+      .info-box { background: #e8f8f5; border: 1px solid #1abc9c; padding: 10px; border-radius: 8px; margin-top: 10px; font-size: 0.95em; text-align: center; color: #16a085; font-weight: bold;}
+      .ui-group { background: rgba(255,255,255,0.1); padding: 10px; border-radius: 8px; margin-bottom: 5px; }
+      input[type=range] { width: 100%; cursor: pointer; }
+    </style>
+    
+    <div class="control-panel">
+       <div class="mode-switch">
+         <button class="btn-mode active" id="btn-grav">🌍 โลก vs ดวงจันทร์</button>
+         <button class="btn-mode" id="btn-elec">⚡ ทดลองประจุไฟฟ้า</button>
+         <button class="btn-mode" id="btn-mag">🧲 สนามแม่เหล็กโลก</button>
+       </div>
+       
+       <div id="sub-ctrl-grav" class="ui-group">
+         <div style="display:flex; justify-content:space-between; align-items:center;">
+            <label>🍎 มวลของแอปเปิล (m): <b id="mass-label">1.0</b> kg</label>
+            <button id="btn-drop" style="background:#e74c3c; color:white; border:none; padding:5px 15px; border-radius:5px; cursor:pointer; font-weight:bold;">ปล่อยพร้อมกัน!</button>
+         </div>
+         <input type="range" id="slider-mass" min="0.1" max="5.0" step="0.1" value="1.0" style="margin-top:10px;">
+       </div>
+
+       <div id="sub-ctrl-elec" class="ui-group" style="display:none; text-align:center;">
+         <div style="display:flex; justify-content:space-around;">
+            <div>
+               <label>ประจุฝั่งซ้าย (Q1): </label>
+               <select id="sel-q1" style="padding:5px; border-radius:5px; font-weight:bold;">
+                  <option value="1">บวก (+)</option>
+                  <option value="-1">ลบ (-)</option>
+               </select>
+            </div>
+            <div>
+               <label>ประจุฝั่งขวา (Q2): </label>
+               <select id="sel-q2" style="padding:5px; border-radius:5px; font-weight:bold;">
+                  <option value="1">บวก (+)</option>
+                  <option value="-1" selected>ลบ (-)</option>
+               </select>
+            </div>
+         </div>
+         <div style="margin-top:10px; font-size:0.85em; color:#f1c40f;">
+            💡 ลองจับประจุลากไปใกล้ๆ กันดูสิ!
+         </div>
+       </div>
+
+       <div id="sub-ctrl-mag" class="ui-group" style="display:none; text-align:center;">
+         💡 ลองลาก "เข็มทิศ" ไปรอบๆ โลก เพื่อดูการชี้ทิศของขั้วแม่เหล็ก
+       </div>
+    </div>
+
+    <div class="info-box" id="logic-text">
+       ปรับมวลแล้วกด "ปล่อยพร้อมกัน" เพื่อเทียบความเร็วและน้ำหนัก ($W=mg$)
+    </div>
+    
+    <div id="canvas-wrapper8" style="margin-top:10px; width: 100%; display:flex; justify-content:center; touch-action: none;"></div>
+  `;
+
+  const sketch = (p) => {
+    let mode = 'gravity'; 
+    
+    // Gravity vars
+    let mass = 1.0;
+    let earthY = 50, moonY = 50;
+    let vEarth = 0, vMoon = 0;
+    let isFalling = false;
+    const gEarth = 0.4; 
+    const gMoon = 0.06; 
+
+    // Electric vars (with physics)
+    let q1 = 1, q2 = -1; 
+    let posQ1 = {x: 150, y: 150}, posQ2 = {x: 450, y: 150};
+    let vQ1 = {x: 0, y: 0}, vQ2 = {x: 0, y: 0}; // ความเร็ว
+    let dragQ1 = false, dragQ2 = false;
+
+    // Magnetic vars
+    let compX, compY;
+    let dragComp = false;
+
+    p.setup = () => {
+      let canvasWidth = document.getElementById('canvas-wrapper8').clientWidth || 600;
+      p.createCanvas(canvasWidth, 350).parent('canvas-wrapper8');
+      compX = p.width/2 + 100; compY = p.height/2;
+
+      document.getElementById('btn-grav').onclick = () => setMode('gravity');
+      document.getElementById('btn-elec').onclick = () => setMode('electric');
+      document.getElementById('btn-mag').onclick = () => setMode('magnetic');
+      
+      document.getElementById('slider-mass').oninput = (e) => { 
+          mass = Number(e.target.value); 
+          document.getElementById('mass-label').innerText = mass.toFixed(1);
+      };
+      document.getElementById('btn-drop').onclick = () => {
+          earthY = 50; moonY = 50; vEarth = 0; vMoon = 0; isFalling = true;
+      };
+
+      document.getElementById('sel-q1').onchange = (e) => { 
+        q1 = Number(e.target.value); 
+        vQ1 = {x:0, y:0}; vQ2 = {x:0, y:0}; // reset force
+        updateElectricLogic(); 
+      };
+      document.getElementById('sel-q2').onchange = (e) => { 
+        q2 = Number(e.target.value); 
+        vQ1 = {x:0, y:0}; vQ2 = {x:0, y:0}; // reset force
+        updateElectricLogic(); 
+      };
+    };
+
+    function setMode(newMode) {
+      mode = newMode;
+      document.getElementById('btn-grav').classList.toggle('active', mode === 'gravity');
+      document.getElementById('btn-elec').classList.toggle('active', mode === 'electric');
+      document.getElementById('btn-mag').classList.toggle('active', mode === 'magnetic');
+      
+      document.getElementById('sub-ctrl-grav').style.display = mode === 'gravity' ? 'block' : 'none';
+      document.getElementById('sub-ctrl-elec').style.display = mode === 'electric' ? 'block' : 'none';
+      document.getElementById('sub-ctrl-mag').style.display = mode === 'magnetic' ? 'block' : 'none';
+      
+      if(mode === 'electric') {
+          // รีเซ็ตตำแหน่งให้กลับมาห่างกัน
+          posQ1 = {x: p.width/4, y: p.height/2}; 
+          posQ2 = {x: p.width*3/4, y: p.height/2};
+          vQ1 = {x:0, y:0}; vQ2 = {x:0, y:0};
+          updateElectricLogic();
+      }
+      if(mode === 'magnetic') document.getElementById('logic-text').innerHTML = "🧲 <b>ความลับ:</b> ขั้วโลกเหนือภูมิศาสตร์ แท้จริงแล้วคือ <b>ขั้วใต้ทางแม่เหล็ก (S)!</b>";
+      if(mode === 'gravity') document.getElementById('logic-text').innerHTML = "🍏 น้ำหนักเปลี่ยนตามสถานที่ ($W = mg$) แต่มวล ($m$) เท่าเดิมเสมอ!";
+    }
+
+    function updateElectricLogic() {
+        let logicText = document.getElementById('logic-text');
+        if (q1 === q2) {
+            logicText.innerHTML = "⚡ <b>ประจุเหมือนกัน:</b> เกิด <b style='color:#e74c3c'>แรงผลัก</b> ลองลากเข้าไปใกล้ๆ สิ มันจะดันกันออก!";
+        } else {
+            logicText.innerHTML = "⚡ <b>ประจุต่างกัน:</b> เกิด <b style='color:#3498db'>แรงดูด</b> ประจุบวกวิ่งหาประจุลบ!";
+        }
+    }
+
+    p.draw = () => {
+      p.background(250);
+      
+      if (mode === 'gravity') drawGravity();
+      else if (mode === 'electric') drawElectric();
+      else if (mode === 'magnetic') drawMagnetic();
+    };
+
+    // --- 1. โหมดแรงโน้มถ่วง ---
+    function drawGravity() {
+      let groundY = p.height - 40;
+      let midX = p.width / 2;
+
+      p.noStroke();
+      p.fill(220, 240, 255); p.rect(0, 0, midX, p.height); 
+      p.fill(20, 20, 30); p.rect(midX, 0, midX, p.height); 
+
+      p.fill(46, 204, 113); p.rect(0, groundY, midX, 40); 
+      p.fill(149, 165, 166); p.rect(midX, groundY, midX, 40); 
+
+      p.textAlign(p.CENTER); p.textSize(16); p.textStyle(p.BOLD);
+      p.fill(41, 128, 185); p.text("🌍 โลก (g ≈ 9.8 m/s²)", midX/2, 30);
+      p.fill(236, 240, 241); p.text("🌕 ดวงจันทร์ (g ≈ 1.6 m/s²)", midX + midX/2, 30);
+
+      if (isFalling) {
+        if (earthY < groundY - 15) { vEarth += gEarth; earthY += vEarth; } 
+        else { earthY = groundY - 15; vEarth = 0; }
+        
+        if (moonY < groundY - 15) { vMoon += gMoon; moonY += vMoon; } 
+        else { moonY = groundY - 15; vMoon = 0; }
+      }
+
+      let size = p.map(mass, 0.1, 5.0, 20, 50); 
+      
+      p.fill(231, 76, 60); p.noStroke(); p.ellipse(midX/2, earthY, size, size);
+      let wEarth = mass * 9.8;
+      p.fill(0); p.textSize(12); p.text(`W = ${wEarth.toFixed(1)} N`, midX/2, earthY + size/2 + 15);
+      
+      p.fill(231, 76, 60); p.ellipse(midX + midX/2, moonY, size, size);
+      let wMoon = mass * 1.6;
+      p.fill(255); p.text(`W = ${wMoon.toFixed(1)} N`, midX + midX/2, moonY + size/2 + 15);
+    }
+
+    
+
+    // --- 2. โหมดสนามไฟฟ้า (ฟิสิกส์ประจุสมจริง) ---
+    function drawElectric() {
+      // อัปเดตตำแหน่งถ้าถูกจับลาก
+      if (dragQ1) { posQ1.x = p.mouseX; posQ1.y = p.mouseY; vQ1 = {x:0, y:0}; }
+      if (dragQ2) { posQ2.x = p.mouseX; posQ2.y = p.mouseY; vQ2 = {x:0, y:0}; }
+
+      let d = p.dist(posQ1.x, posQ1.y, posQ2.x, posQ2.y);
+      let angle = p.atan2(posQ2.y - posQ1.y, posQ2.x - posQ1.x);
+
+      // คำนวณฟิสิกส์ (แรงคูลอมบ์จำลอง)
+      if (d > 50 || q1 === q2) {
+          // ถ้าอยู่ห่างกัน หรือเป็นประจุเหมือนกัน (ผลักกันได้แม้จะชิดกัน)
+          let force = p.constrain(1000 / (d * d), 0.1, 8); // ความแรงของแรงดูด/ผลัก
+          let dir = (q1 === q2) ? -1 : 1; // -1 = ผลักออก, 1 = ดูดเข้าหา
+          
+          let ax = Math.cos(angle) * force * dir;
+          let ay = Math.sin(angle) * force * dir;
+
+          if (!dragQ1) { vQ1.x += ax; vQ1.y += ay; }
+          if (!dragQ2) { vQ2.x -= ax; vQ2.y -= ay; }
+      } else {
+          // ถ้าดูดกันแล้วชนกัน (d < 50) ให้หยุดนิ่งแปะติดกัน
+          if (!dragQ1) { vQ1.x *= 0; vQ1.y *= 0; }
+          if (!dragQ2) { vQ2.x *= 0; vQ2.y *= 0; }
+      }
+
+      // นำความเร็วไปบวกตำแหน่ง พร้อมแรงเสียดทานสมมติให้ไม่ไหลลื่นเกินไป
+      if (!dragQ1) { posQ1.x += vQ1.x; posQ1.y += vQ1.y; vQ1.x *= 0.85; vQ1.y *= 0.85; }
+      if (!dragQ2) { posQ2.x += vQ2.x; posQ2.y += vQ2.y; vQ2.x *= 0.85; vQ2.y *= 0.85; }
+
+      // ป้องกันประจุหลุดขอบจอ
+      posQ1.x = p.constrain(posQ1.x, 25, p.width - 25);
+      posQ1.y = p.constrain(posQ1.y, 25, p.height - 25);
+      posQ2.x = p.constrain(posQ2.x, 25, p.width - 25);
+      posQ2.y = p.constrain(posQ2.y, 25, p.height - 25);
+
+      // วาดเส้นประเชื่อมต่อเมื่อมีแรงดึงดูด/ผลัก
+      p.stroke(200); p.strokeWeight(2); p.drawingContext.setLineDash([5, 5]);
+      p.line(posQ1.x, posQ1.y, posQ2.x, posQ2.y);
+      p.drawingContext.setLineDash([]);
+
+      // วาดประจุ
+      drawCharge(posQ1.x, posQ1.y, q1, "Q1");
+      drawCharge(posQ2.x, posQ2.y, q2, "Q2");
+    }
+
+    function drawCharge(x, y, type, label) {
+        p.noStroke(); 
+        // วาดเงาให้ดูมีมิติ
+        p.fill(0, 0, 0, 50); p.ellipse(x+3, y+3, 50, 50);
+        
+        p.fill(type > 0 ? '#e74c3c' : '#3498db');
+        p.ellipse(x, y, 50, 50);
+        p.fill(255); p.textSize(24); p.textAlign(p.CENTER, p.CENTER);
+        p.text(type > 0 ? "+" : "-", x, y);
+        p.textSize(12); p.textStyle(p.BOLD); p.text(label, x, y - 35);
+    }
+
+    // --- 3. โหมดสนามแม่เหล็กโลก ---
+    function drawMagnetic() {
+      let cx = p.width/2, cy = p.height/2;
+      let earthR = 60;
+
+      // วาดเส้นสนามแม่เหล็กโลก
+      p.noFill(); p.stroke(189, 195, 199, 150); p.strokeWeight(1.5);
+      for(let i=1; i<=4; i++) {
+        let w = earthR * 2 + i * 60;
+        let h = earthR * 2 + i * 100;
+        p.arc(cx - 20, cy, w, h, p.HALF_PI, -p.HALF_PI); 
+        p.arc(cx + 20, cy, w, h, -p.HALF_PI, p.HALF_PI); 
+      }
+
+      // วาดโลก
+      p.noStroke(); p.fill(41, 128, 185); p.ellipse(cx, cy, earthR*2, earthR*2);
+      p.fill(46, 204, 113); 
+      p.ellipse(cx - 15, cy - 20, 40, 30);
+      p.ellipse(cx + 20, cy + 10, 50, 40);
+      
+      // แท่งแม่เหล็กสมมติข้างในโลก (กลับขั้ว)
+      p.fill(52, 152, 219); p.rect(cx - 10, cy - 40, 20, 40); // ทิศเหนือ = ขั้วใต้(S)
+      p.fill(231, 76, 60);  p.rect(cx - 10, cy, 20, 40);      // ทิศใต้ = ขั้วเหนือ(N)
+      p.fill(255); p.textSize(14); p.textAlign(p.CENTER, p.CENTER);
+      p.text("S", cx, cy - 25);
+      p.text("N", cx, cy + 25);
+
+      // ป้ายบอกทิศภูมิศาสตร์
+      p.fill(0); p.textSize(12); p.textStyle(p.BOLD);
+      p.text("ทิศเหนือ\n(Geographic N)", cx, cy - earthR - 20);
+      p.text("ทิศใต้\n(Geographic S)", cx, cy + earthR + 20);
+
+      // --- อธิบายสีเข็มทิศ มุมซ้ายบน ---
+      p.textAlign(p.LEFT, p.CENTER);
+      p.fill(231, 76, 60); p.text("🟥 เข็มสีแดง = ขั้วเหนือ (N)", 10, 20);
+      p.fill(52, 152, 219); p.text("🟦 เข็มน้ำเงิน = ขั้วใต้ (S)", 10, 40);
+      p.fill(100); p.textSize(11); p.text("ขั้วต่างกันจะดึงดูดกัน*", 10, 60);
+
+      // ฟิสิกส์การลากเข็มทิศ
+      if (dragComp) { compX = p.mouseX; compY = p.mouseY; }
+
+      // คำนวณทิศของเข็มทิศ (Dipole)
+      let magN_x = cx, magN_y = cy + 30; // แหล่งกำเนิดพุ่งออก
+      let magS_x = cx, magS_y = cy - 30; // แหล่งกำเนิดพุ่งเข้า
+      
+      let dN = p.dist(compX, compY, magN_x, magN_y);
+      let fxN = (compX - magN_x) / (dN*dN);
+      let fyN = (compY - magN_y) / (dN*dN);
+      
+      let dS = p.dist(compX, compY, magS_x, magS_y);
+      let fxS = (magS_x - compX) / (dS*dS);
+      let fyS = (magS_y - compY) / (dS*dS);
+
+      let angle = p.atan2(fyN + fyS, fxN + fxS);
+
+      // วาดเข็มทิศ
+      p.push();
+      p.translate(compX, compY);
+      
+      // ตัวเรือนเข็มทิศ
+      p.stroke(149, 165, 166); p.strokeWeight(3); p.fill(250, 250, 250, 230);
+      p.ellipse(0, 0, 50, 50); 
+      
+      p.rotate(angle);
+      // เข็มสีแดง (N)
+      p.noStroke(); p.fill(231, 76, 60); p.triangle(-7, 0, 7, 0, 0, 20);
+      // เข็มสีน้ำเงิน (S)
+      p.fill(52, 152, 219); p.triangle(-7, 0, 7, 0, 0, -20);
+      p.fill(0); p.ellipse(0, 0, 5, 5);
+      p.pop();
+    }
+
+    // ระบบลากวัตถุ
+    p.mousePressed = () => {
+      if (mode === 'electric') {
+        if (p.dist(p.mouseX, p.mouseY, posQ1.x, posQ1.y) < 25) { dragQ1 = true; vQ1 = {x:0,y:0}; }
+        else if (p.dist(p.mouseX, p.mouseY, posQ2.x, posQ2.y) < 25) { dragQ2 = true; vQ2 = {x:0,y:0}; }
+      } else if (mode === 'magnetic') {
+        if (p.dist(p.mouseX, p.mouseY, compX, compY) < 30) dragComp = true;
+      }
+    };
+    p.mouseReleased = () => { dragQ1 = false; dragQ2 = false; dragComp = false; };
+  };
+
+  if (window.currentP5Instance) window.currentP5Instance.remove();
+  window.currentP5Instance = new p5(sketch);
+}
+
+    </script>
+
+</body>
+</html>
